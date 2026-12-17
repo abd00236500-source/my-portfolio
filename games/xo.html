@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#070b16">
+<title>ABDO X-O</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#172c50,#070b16 70%);color:#fff;font-family:Arial,sans-serif;padding:18px}
+.wrap{max-width:520px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{color:#55d8ff;font-size:22px;font-weight:900;letter-spacing:2px}
+.back{color:#dbeaff;text-decoration:none;border:1px solid #344765;padding:9px 12px;border-radius:12px}
+h1{text-align:center;font-size:38px;margin:35px 0 8px}
+h1 span{color:#55d8ff}
+.sub{text-align:center;color:#aab8d2;margin-bottom:25px}
+.panel{background:linear-gradient(145deg,#172b49,#0b1223);border:1px solid #263e62;border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 12px 35px #0003}
+.modes{display:grid;gap:12px}
+button{font-family:inherit;cursor:pointer;border:0;border-radius:13px;padding:14px;font-size:16px;font-weight:bold}
+.mode{background:#14243b;color:white;border:1px solid #345477;text-align:right;display:flex;align-items:center;gap:14px}
+.mode .ico{font-size:28px}
+.mode small{display:block;color:#aab8d2;font-weight:normal;margin-top:5px}
+.mode:active,.action:active{transform:scale(.98)}
+.action{background:#55d8ff;color:#06101e}
+.secondary{background:#263b55;color:white}
+.hidden{display:none!important}
+#status{text-align:center;color:#dbeaff;min-height:28px;margin:12px 0}
+.score{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.score div{background:#0b1426;border:1px solid #263e62;border-radius:13px;padding:10px 4px;color:#aab8d2;font-size:13px}
+.score b{display:block;color:#55d8ff;font-size:24px;margin-top:5px}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:360px;margin:20px auto}
+.cell{aspect-ratio:1;background:#14243b;border:1px solid #345477;color:white;border-radius:17px;font-size:clamp(42px,13vw,65px);font-weight:900}
+.cell.x{color:#55d8ff;text-shadow:0 0 18px #55d8ff80}
+.cell.o{color:#ff75c8;text-shadow:0 0 18px #ff75c880}
+.cell.win{background:#14513f;border-color:#36d399}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row button{flex:1}
+.note{font-size:12px;color:#8295b5;text-align:center;line-height:1.8}
+.level{color:#ffd166;font-weight:bold;text-align:center;margin:10px}
+footer{text-align:center;color:#7889a7;font-size:12px;margin:25px 0}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+<div class="logo">ABDO ARCADE</div>
+<a class="back" href="../games.html">رجوع ←</a>
+</header>
+
+<h1>❌ <span>ABDO X-O</span> ⭕</h1>
+<p class="sub">اختار طريقة اللعب وابدأ التحدي!</p>
+
+<section id="home" class="panel">
+<div class="modes">
+<button class="mode" onclick="startMode('cpu')">
+<span class="ico">🤖</span><span>ضد الكمبيوتر<small>كل انتصار يرفع مستوى الصعوبة</small></span>
+</button>
+<button class="mode" onclick="startMode('local')">
+<span class="ico">🆚</span><span>1v1 على نفس التلفون<small>العب أنت وصاحبك بالتبادل</small></span>
+</button>
+<button class="mode" onclick="onlineInfo()">
+<span class="ico">🌐</span><span>1v1 أونلاين<small>إنشاء غرفة أو الدخول بكود من موبايل تاني</small></span>
+</button>
+</div>
+</section>
+
+<section id="game" class="panel hidden">
+<div id="modeName" class="level"></div>
+<div id="status">دورك</div>
+<div class="score">
+<div id="nameX">اللاعب X<b id="scoreX">0</b></div>
+<div>تعادل<b id="scoreD">0</b></div>
+<div id="nameO">اللاعب O<b id="scoreO">0</b></div>
+</div>
+<div id="level" class="level"></div>
+<div class="board" id="board"></div>
+<div class="row">
+<button class="action" onclick="newRound()">جولة جديدة</button>
+<button class="secondary" onclick="goHome()">القائمة الرئيسية</button>
+</div>
+</section>
+
+<section id="online" class="panel hidden">
+<h2 style="text-align:center;color:#55d8ff">🌐 اللعب أونلاين</h2>
+<p class="note">هنجهز إنشاء الغرف والانضمام بالكود باستخدام Firebase. الاتصال الحقيقي هيشتغل بعد إعداد مشروع Firebase وربطه بالموقع.</p>
+<button class="action" style="width:100%" onclick="goHome()">رجوع</button>
+</section>
+
+<footer>ABDO X-O © 2026</footer>
+</main>
+
+<script>
+const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let board=Array(9).fill("");
+let mode="cpu",finished=false,turn="X",cpuLevel=1;
+let scores={X:0,O:0,D:0};
+const $=id=>document.getElementById(id);
+function saved(){try{return JSON.parse(localStorage.getItem("abdoXOStats"))||{cpu:{X:0,O:0,D:0,level:1},local:{X:0,O:0,D:0}}}catch(e){return {cpu:{X:0,O:0,D:0,level:1},local:{X:0,O:0,D:0}}}}
+function store(){const all=saved();all[mode]={...scores};if(mode==="cpu")all.cpu.level=cpuLevel;localStorage.setItem("abdoXOStats",JSON.stringify(all))}
+function startMode(m){
+ mode=m;const all=saved();scores=m==="cpu"?{X:all.cpu.X||0,O:all.cpu.O||0,D:all.cpu.D||0}:{X:all.local.X||0,O:all.local.O||0,D:all.local.D||0};
+ cpuLevel=m==="cpu"?(all.cpu.level||1):1;
+ $("home").classList.add("hidden");$("online").classList.add("hidden");$("game").classList.remove("hidden");
+ $("modeName").textContent=m==="cpu"?"🤖 ضد الكمبيوتر":"🆚 1v1 على نفس التلفون";
+ $("nameX").firstChild.textContent=m==="cpu"?"أنت X":"اللاعب X";
+ $("nameO").firstChild.textContent=m==="cpu"?"الكمبيوتر O":"اللاعب O";
+ newRound();
+}
+function goHome(){$("game").classList.add("hidden");$("online").classList.add("hidden");$("home").classList.remove("hidden")}
+function onlineInfo(){$("home").classList.add("hidden");$("online").classList.remove("hidden")}
+function winnerOf(b){for(const l of lines){const [a,c,d]=l;if(b[a]&&b[a]===b[c]&&b[a]===b[d])return {mark:b[a],line:l}}return b.every(Boolean)?{mark:"D",line:[]}:null}
+function render(win=[]){
+ $("board").innerHTML="";
+ board.forEach((v,i)=>{const b=document.createElement("button");b.className="cell "+(v==="X"?"x":v==="O"?"o":"")+(win.includes(i)?" win":"");b.textContent=v==="X"?"❌":v==="O"?"⭕":"";b.disabled=!!v||finished|| (mode==="cpu"&&turn==="O");b.onclick=()=>play(i);$("board").appendChild(b)});
+ $("scoreX").textContent=scores.X;$("scoreO").textContent=scores.O;$("scoreD").textContent=scores.D;
+ $("level").textContent=mode==="cpu"?"مستوى الكمبيوتر: "+cpuLevel:"";
+}
+function finish(){
+ const r=winnerOf(board);if(!r)return false;finished=true;scores[r.mark]++;
+ if(r.mark==="X")$("status").textContent=mode==="cpu"?"كسبت الكمبيوتر! 🎉":"اللاعب X كسب! 🎉";
+ else if(r.mark==="O")$("status").textContent=mode==="cpu"?"الكمبيوتر كسب الجولة 🤖":"اللاعب O كسب! 🎉";
+ else $("status").textContent="تعادل 🤝";
+ if(mode==="cpu"&&r.mark==="X"){cpuLevel=Math.min(10,cpuLevel+1);$("status").textContent+=" المستوى القادم أصعب!";}
+ store();render(r.line);return true;
+}
+function bestMove(mark){
+ const empty=board.map((v,i)=>v?null:i).filter(v=>v!==null);
+ for(const i of empty){board[i]=mark;const win=winnerOf(board)?.mark===mark;board[i]="";if(win)return i}
+ return null;
+}
+function computerMove(){
+ if(finished)return;
+ const empty=board.map((v,i)=>v?null:i).filter(v=>v!==null);
+ let move=null;
+ if(cpuLevel>=3)move=bestMove("O");
+ if(move===null&&cpuLevel>=2)move=bestMove("X");
+ if(move===null&&cpuLevel>=4&&!board[4])move=4;
+ if(move===null&&cpuLevel>=5){
+  const corners=[0,2,6,8].filter(i=>!board[i]);
+  if(corners.length)move=corners[Math.floor(Math.random()*corners.length)];
+ }
+ if(move===null)move=empty[Math.floor(Math.random()*empty.length)];
+ board[move]="O";turn="X";
+ if(!finish()){$("status").textContent="دورك ❌";render()}
+}
+function play(i){
+ if(finished||board[i]|| (mode==="cpu"&&turn!=="X"))return;
+ board[i]=turn;
+ if(finish())return;
+ if(board.every(Boolean))return;
+ if(mode==="cpu"){turn="O";$("status").textContent="الكمبيوتر بيفكر...";render();setTimeout(computerMove,450)}
+ else{turn=turn==="X"?"O":"X";$("status").textContent=turn==="X"?"دور اللاعب X ❌":"دور اللاعب O ⭕";render()}
+}
+function newRound(){board=Array(9).fill("");finished=false;turn="X";$("status").textContent=mode==="cpu"?"دورك ❌":"دور اللاعب X ❌";render()}
+render();
+</script>
+</body>
+</html>
