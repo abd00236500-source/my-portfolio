@@ -82,11 +82,30 @@ footer{text-align:center;color:#7889a7;font-size:12px;margin:25px 0}
 </section>
 
 <section id="online" class="panel hidden">
-<h2 style="text-align:center;color:#55d8ff">🌐 اللعب أونلاين</h2>
-<p class="note">هنجهز إنشاء الغرف والانضمام بالكود باستخدام Firebase. الاتصال الحقيقي هيشتغل بعد إعداد مشروع Firebase وربطه بالموقع.</p>
-<button class="action" style="width:100%" onclick="goHome()">رجوع</button>
-</section>
+  <h2 style="text-align:center;color:#55d8ff">🌐 اللعب أونلاين</h2>
 
+  <p class="note" id="onlineStatus">اختار إنشاء غرفة أو الدخول بكود صديقك.</p>
+
+  <button class="action" id="createRoomBtn" style="width:100%">
+    إنشاء غرفة جديدة
+  </button>
+
+  <div style="text-align:center;margin:15px 0">
+    <label for="roomCodeInput">كود الغرفة</label>
+    <input id="roomCodeInput" maxlength="6" placeholder="اكتب الكود هنا"
+      style="width:100%;padding:14px;margin-top:8px;border-radius:10px;text-align:center;text-transform:uppercase">
+  </div>
+
+  <button class="action" id="joinRoomBtn" style="width:100%">
+    دخول الغرفة
+  </button>
+
+  <div id="roomInfo" class="note" style="text-align:center"></div>
+
+  <button class="secondary" style="width:100%;margin-top:12px" onclick="goHome()">
+    رجوع للقائمة
+  </button>
+</section>
 <footer>ABDO X-O © 2026</footer>
 </main>
 
@@ -157,10 +176,120 @@ render();
 </script>
 <script type="module">
 import { auth, signInAnonymously } from "./firebase-config.js";
+import { createRoom, joinRoom, listenRoom, makeMove } from "./online.js";
+
+let active = false;
+let code = "";
+let mark = "";
+let room = null;
+let onlineBoard = Array(9).fill("");
+let unsubscribe = null;
+
+const $ = id => document.getElementById(id);
+const originalPlay = window.play;
+const originalGoHome = window.goHome;
+
+function drawOnline() {
+  $("board").innerHTML = "";
+  onlineBoard.forEach((value, index) => {
+    const cell = document.createElement("button");
+    cell.className = "cell " + (value === "X" ? "x" : value === "O" ? "o" : "");
+    cell.textContent = value === "X" ? "❌" : value === "O" ? "⭕" : "";
+    cell.disabled = !!value || !room || room.status !== "playing" || room.turn !== mark;
+    cell.onclick = () => window.play(index);
+    $("board").appendChild(cell);
+  });
+}
+
+window.play = async function(index) {
+  if (!active) return originalPlay(index);
+  if (!room || room.status !== "playing" || room.turn !== mark || onlineBoard[index]) return;
+  try {
+    await makeMove(code, index);
+  } catch (error) {
+    $("status").textContent = error.message || "الحركة لم تنجح";
+  }
+};
+
+function showGame(playerMark, roomCode) {
+  active = true;
+  mark = playerMark;
+  code = roomCode;
+
+  $("home").classList.add("hidden");
+  $("online").classList.add("hidden");
+  $("game").classList.remove("hidden");
+  $("modeName").textContent = "🌐 أونلاين — غرفة " + code;
+  $("nameX").firstChild.textContent = "اللاعب X";
+  $("nameO").firstChild.textContent = "اللاعب O";
+  $("level").textContent = "أنت اللاعب " + mark;
+  $("newRoundBtn")?.classList.add("hidden");
+
+  if (unsubscribe) unsubscribe();
+
+  unsubscribe = listenRoom(code, data => {
+    if (!data) {
+      $("status").textContent = "الغرفة غير موجودة.";
+      return;
+    }
+
+    room = data;
+    onlineBoard = data.board || Array(9).fill("");
+    drawOnline();
+
+    if (data.status === "waiting") {
+      $("status").textContent = "مستني صديقك يدخل. كود الغرفة: " + code;
+    } else if (data.status === "playing") {
+      $("status").textContent = data.turn === mark ? "دورك الآن 🎯" : "دور صديقك...";
+    } else {
+      $("status").textContent = data.winner === "D"
+        ? "تعادل 🤝"
+        : "اللاعب " + data.winner + " كسب! 🎉";
+    }
+  });
+}
+
+$("createRoomBtn").addEventListener("click", async () => {
+  $("onlineStatus").textContent = "جاري إنشاء الغرفة...";
+  $("createRoomBtn").disabled = true;
+  try {
+    const newCode = await createRoom();
+    $("roomInfo").textContent = "كود الغرفة: " + newCode + " — ابعته لصديقك";
+    showGame("X", newCode);
+  } catch (error) {
+    $("onlineStatus").textContent = error.message || "تعذر إنشاء الغرفة";
+  } finally {
+    $("createRoomBtn").disabled = false;
+  }
+});
+
+$("joinRoomBtn").addEventListener("click", async () => {
+  const roomCode = $("roomCodeInput").value.trim().toUpperCase();
+  $("onlineStatus").textContent = "جاري الدخول...";
+  $("joinRoomBtn").disabled = true;
+  try {
+    await joinRoom(roomCode);
+    showGame("O", roomCode);
+  } catch (error) {
+    $("onlineStatus").textContent = error.message || "تعذر دخول الغرفة";
+  } finally {
+    $("joinRoomBtn").disabled = false;
+  }
+});
+
+window.goHome = function() {
+  if (unsubscribe) unsubscribe();
+  unsubscribe = null;
+  active = false;
+  room = null;
+  window.play = originalPlay;
+  $("newRoundBtn")?.classList.remove("hidden");
+  originalGoHome();
+};
 
 try {
   await signInAnonymously(auth);
-  console.log("ABDO XO: Firebase login successful");
+  console.log("ABDO XO online ready");
 } catch (error) {
   console.error("Firebase login error:", error);
 }
