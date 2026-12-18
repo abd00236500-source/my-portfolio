@@ -155,5 +155,15 @@ function play(i){
 function newRound(){board=Array(9).fill("");finished=false;turn="X";$("status").textContent=mode==="cpu"?"دورك ❌":"دور اللاعب X ❌";render()}
 render();
 </script>
+<script type="module">
+import { auth, signInAnonymously } from "./firebase-config.js";
+
+try {
+  await signInAnonymously(auth);
+  console.log("ABDO XO: Firebase login successful");
+} catch (error) {
+  console.error("Firebase login error:", error);
+}
+</script>
 </body>
 </html>
