@@ -177,8 +177,7 @@ function newRound(){if($("game").dataset.online==="1")return;board=Array(9).fill
 render();
 </script>
 <script type="module">
-import { auth, signInAnonymously } from "./firebase-config.js";
-import { createRoom, joinRoom, listenRoom, makeMove, resetRoom } from "./online.js?v=6";
+import { createRoom, joinRoom, listenRoom, makeMove, resetRoom } from "./online.js?v=7";
 
 let active = false;
 let code = "";
@@ -315,12 +314,6 @@ window.goHome = function() {
   originalGoHome();
 };
 
-try {
-  await signInAnonymously(auth);
-  console.log("ABDO XO online ready");
-} catch (error) {
-  console.error("Firebase login error:", error);
-}
 </script>
 </body>
 </html>

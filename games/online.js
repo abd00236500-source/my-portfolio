@@ -12,10 +12,18 @@ const lines = [
   [0,4,8],[2,4,6]
 ];
 
+let currentUserPromise = null;
+
 async function currentUser() {
-  if (auth.authStateReady) await auth.authStateReady();
-  if (!auth.currentUser) await signInAnonymously(auth);
-  return auth.currentUser.uid;
+  if (!currentUserPromise) {
+    currentUserPromise = (async () => {
+      if (auth.authStateReady) await auth.authStateReady();
+      if (auth.currentUser) return auth.currentUser.uid;
+      const credential = await signInAnonymously(auth);
+      return credential.user.uid;
+    })();
+  }
+  return currentUserPromise;
 }
 
 function roomScores(room) {
