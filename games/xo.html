@@ -76,7 +76,7 @@ footer{text-align:center;color:#7889a7;font-size:12px;margin:25px 0}
 <div id="level" class="level"></div>
 <div class="board" id="board"></div>
 <div class="row">
-<button class="action" onclick="newRound()">جولة جديدة</button>
+<button class="action" id="newRoundBtn" onclick="newRound()">جولة جديدة</button>
 <button class="secondary" onclick="goHome()">القائمة الرئيسية</button>
 </div>
 </section>
@@ -176,7 +176,7 @@ render();
 </script>
 <script type="module">
 import { auth, signInAnonymously } from "./firebase-config.js";
-import { createRoom, joinRoom, listenRoom, makeMove } from "./online.js?v=3";
+import { createRoom, joinRoom, listenRoom, makeMove, resetRoom } from "./online.js?v=4";
 
 let active = false;
 let code = "";
@@ -188,6 +188,7 @@ let unsubscribe = null;
 const $ = id => document.getElementById(id);
 const originalPlay = window.play;
 const originalGoHome = window.goHome;
+const originalNewRound = window.newRound;
 
 function drawOnline() {
   $("board").innerHTML = "";
@@ -224,6 +225,9 @@ function showGame(playerMark, roomCode) {
   $("nameO").firstChild.textContent = "اللاعب O";
   $("level").textContent = "أنت اللاعب " + mark;
   $("newRoundBtn")?.classList.add("hidden");
+  $("scoreX").textContent = "0";
+  $("scoreO").textContent = "0";
+  $("scoreD").textContent = "0";
 
   if (unsubscribe) unsubscribe();
 
@@ -235,6 +239,15 @@ function showGame(playerMark, roomCode) {
 
     room = data;
     onlineBoard = data.board || Array(9).fill("");
+    const scores = data.scores || {
+      X: data.winner === "X" ? 1 : 0,
+      O: data.winner === "O" ? 1 : 0,
+      D: data.winner === "D" ? 1 : 0
+    };
+    $("scoreX").textContent = Number(scores.X) || 0;
+    $("scoreO").textContent = Number(scores.O) || 0;
+    $("scoreD").textContent = Number(scores.D) || 0;
+    $("newRoundBtn")?.classList.toggle("hidden", data.status !== "finished");
     drawOnline();
 
     if (data.status === "waiting") {
@@ -268,8 +281,8 @@ $("joinRoomBtn").addEventListener("click", async () => {
   $("onlineStatus").textContent = "جاري الدخول...";
   $("joinRoomBtn").disabled = true;
   try {
-    await joinRoom(roomCode);
-    showGame("O", roomCode);
+    const playerMark = await joinRoom(roomCode);
+    showGame(playerMark, roomCode);
   } catch (error) {
     $("onlineStatus").textContent = error.message || "تعذر دخول الغرفة";
   } finally {
@@ -277,12 +290,23 @@ $("joinRoomBtn").addEventListener("click", async () => {
   }
 });
 
+window.newRound = async function() {
+  if (!active) return originalNewRound();
+  if (!room || room.status !== "finished") return;
+  try {
+    await resetRoom(code);
+  } catch (error) {
+    $("status").textContent = error.message || "تعذر بدء جولة جديدة";
+  }
+};
+
 window.goHome = function() {
   if (unsubscribe) unsubscribe();
   unsubscribe = null;
   active = false;
   room = null;
   window.play = originalPlay;
+  window.newRound = originalNewRound;
   $("newRoundBtn")?.classList.remove("hidden");
   originalGoHome();
 };

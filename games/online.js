@@ -13,8 +13,23 @@ const lines = [
 ];
 
 async function currentUser() {
+  if (auth.authStateReady) await auth.authStateReady();
   if (!auth.currentUser) await signInAnonymously(auth);
   return auth.currentUser.uid;
+}
+
+function roomScores(room) {
+  const scores = {
+    X: Number(room?.scores?.X) || 0,
+    O: Number(room?.scores?.O) || 0,
+    D: Number(room?.scores?.D) || 0
+  };
+
+  if (!room?.scores && ["X", "O", "D"].includes(room?.winner)) {
+    scores[room.winner] = 1;
+  }
+
+  return scores;
 }
 
 function generateCode() {
@@ -47,7 +62,8 @@ export async function createRoom() {
         board: ["","","","","","","","",""],
         turn: "X",
         status: "waiting",
-        winner: ""
+        winner: "",
+        scores: { X: 0, O: 0, D: 0 }
       };
     });
 
@@ -69,7 +85,14 @@ export async function joinRoom(code) {
   const snapshot = await get(roomRef);
   const existingRoom = snapshot.val();
 
-  if (!existingRoom || existingRoom.status !== "waiting" || existingRoom.host === uid || existingRoom.guest) {
+  if (!existingRoom) {
+    throw new Error("الغرفة غير موجودة أو ممتلئة");
+  }
+
+  if (existingRoom.host === uid) return "X";
+  if (existingRoom.guest === uid) return "O";
+
+  if (existingRoom.status !== "waiting" || existingRoom.guest) {
     throw new Error("الغرفة غير موجودة أو ممتلئة");
   }
 
@@ -86,7 +109,7 @@ export async function joinRoom(code) {
   });
 
   if (!result.committed) throw new Error("الغرفة غير موجودة أو ممتلئة");
-  return code;
+  return "O";
 }
 
 export function listenRoom(code, callback) {
@@ -114,6 +137,8 @@ export async function makeMove(code, index) {
     const winner = getWinner(room.board);
 
     if (winner) {
+      room.scores = roomScores(room);
+      room.scores[winner]++;
       room.winner = winner;
       room.status = "finished";
     } else {
@@ -124,4 +149,35 @@ export async function makeMove(code, index) {
   });
 
   if (!result.committed) throw new Error("مش دورك أو الخانة محجوزة");
+}
+
+export async function resetRoom(code) {
+  const uid = await currentUser();
+  code = String(code).trim().toUpperCase();
+
+  const roomRef = ref(db, "rooms/" + code);
+  const snapshot = await get(roomRef);
+  const existingRoom = snapshot.val();
+
+  if (!existingRoom || (existingRoom.host !== uid && existingRoom.guest !== uid)) {
+    throw new Error("مش مسموح تبدأ جولة جديدة في الغرفة دي");
+  }
+
+  const result = await runTransaction(roomRef, room => {
+    const currentRoom = room || existingRoom;
+    if (!currentRoom || currentRoom.status !== "finished") return;
+    if (currentRoom.host !== uid && currentRoom.guest !== uid) return;
+
+    return {
+      ...currentRoom,
+      board: ["", "", "", "", "", "", "", "", ""],
+      turn: "X",
+      status: currentRoom.guest ? "playing" : "waiting",
+      winner: "",
+      scores: roomScores(currentRoom)
+    };
+  });
+
+  if (!result.committed) throw new Error("الجولة لسه ما خلصتش");
+  return code;
 }
