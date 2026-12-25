@@ -118,6 +118,7 @@ const $=id=>document.getElementById(id);
 function saved(){try{return JSON.parse(localStorage.getItem("abdoXOStats"))||{cpu:{X:0,O:0,D:0,level:1},local:{X:0,O:0,D:0}}}catch(e){return {cpu:{X:0,O:0,D:0,level:1},local:{X:0,O:0,D:0}}}}
 function store(){const all=saved();all[mode]={...scores};if(mode==="cpu")all.cpu.level=cpuLevel;localStorage.setItem("abdoXOStats",JSON.stringify(all))}
 function startMode(m){
+ document.getElementById("game").dataset.online="";
  mode=m;const all=saved();scores=m==="cpu"?{X:all.cpu.X||0,O:all.cpu.O||0,D:all.cpu.D||0}:{X:all.local.X||0,O:all.local.O||0,D:all.local.D||0};
  cpuLevel=m==="cpu"?(all.cpu.level||1):1;
  $("home").classList.add("hidden");$("online").classList.add("hidden");$("game").classList.remove("hidden");
@@ -127,7 +128,7 @@ function startMode(m){
  newRound();
 }
 function goHome(){$("game").classList.add("hidden");$("online").classList.add("hidden");$("home").classList.remove("hidden")}
-function onlineInfo(){$("home").classList.add("hidden");$("online").classList.remove("hidden")}
+function onlineInfo(){$("game").dataset.online="1";$("home").classList.add("hidden");$("online").classList.remove("hidden")}
 function winnerOf(b){for(const l of lines){const [a,c,d]=l;if(b[a]&&b[a]===b[c]&&b[a]===b[d])return {mark:b[a],line:l}}return b.every(Boolean)?{mark:"D",line:[]}:null}
 function render(win=[]){
  $("board").innerHTML="";
@@ -164,6 +165,7 @@ function computerMove(){
  if(!finish()){$("status").textContent="دورك ❌";render()}
 }
 function play(i){
+ if($("game").dataset.online==="1")return;
  if(finished||board[i]|| (mode==="cpu"&&turn!=="X"))return;
  board[i]=turn;
  if(finish())return;
@@ -171,12 +173,12 @@ function play(i){
  if(mode==="cpu"){turn="O";$("status").textContent="الكمبيوتر بيفكر...";render();setTimeout(computerMove,450)}
  else{turn=turn==="X"?"O":"X";$("status").textContent=turn==="X"?"دور اللاعب X ❌":"دور اللاعب O ⭕";render()}
 }
-function newRound(){board=Array(9).fill("");finished=false;turn="X";$("status").textContent=mode==="cpu"?"دورك ❌":"دور اللاعب X ❌";render()}
+function newRound(){if($("game").dataset.online==="1")return;board=Array(9).fill("");finished=false;turn="X";$("status").textContent=mode==="cpu"?"دورك ❌":"دور اللاعب X ❌";render()}
 render();
 </script>
 <script type="module">
 import { auth, signInAnonymously } from "./firebase-config.js";
-import { createRoom, joinRoom, listenRoom, makeMove, resetRoom } from "./online.js?v=4";
+import { createRoom, joinRoom, listenRoom, makeMove, resetRoom } from "./online.js?v=5";
 
 let active = false;
 let code = "";
@@ -214,6 +216,7 @@ window.play = async function(index) {
 
 function showGame(playerMark, roomCode) {
   active = true;
+  $("game").dataset.online = "1";
   mark = playerMark;
   code = roomCode;
 
@@ -304,6 +307,7 @@ window.goHome = function() {
   if (unsubscribe) unsubscribe();
   unsubscribe = null;
   active = false;
+  $("game").dataset.online = "";
   room = null;
   window.play = originalPlay;
   window.newRound = originalNewRound;
