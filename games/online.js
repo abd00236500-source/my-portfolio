@@ -1,6 +1,7 @@
 import { auth, db, signInAnonymously } from "./firebase-config.js";
 import {
   ref,
+  get,
   runTransaction,
   onValue
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
@@ -64,7 +65,15 @@ export async function joinRoom(code) {
     throw new Error("الكود لازم يكون 6 أحرف أو أرقام");
   }
 
-  const result = await runTransaction(ref(db, "rooms/" + code), room => {
+  const roomRef = ref(db, "rooms/" + code);
+  const snapshot = await get(roomRef);
+  const existingRoom = snapshot.val();
+
+  if (!existingRoom || existingRoom.status !== "waiting" || existingRoom.host === uid || existingRoom.guest) {
+    throw new Error("الغرفة غير موجودة أو ممتلئة");
+  }
+
+  const result = await runTransaction(roomRef, room => {
     if (!room || room.status !== "waiting") return;
     if (room.host === uid || room.guest) return;
 
