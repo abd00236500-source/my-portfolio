@@ -125,27 +125,36 @@ export async function makeMove(code, index) {
     throw new Error("حركة غير صحيحة");
   }
 
-  const result = await runTransaction(ref(db, "rooms/" + code), room => {
-    if (!room || room.status !== "playing") return;
+  const roomRef = ref(db, "rooms/" + code);
+  const existingRoom = (await get(roomRef)).val();
+  if (!existingRoom) throw new Error("الغرفة غير موجودة");
 
-    const mark = room.host === uid ? "X" :
-                 room.guest === uid ? "O" : "";
+  const result = await runTransaction(roomRef, room => {
+    const currentRoom = room || existingRoom;
+    if (!currentRoom || currentRoom.status !== "playing") return;
 
-    if (!mark || room.turn !== mark || room.board[index]) return;
+    const mark = currentRoom.host === uid ? "X" :
+                 currentRoom.guest === uid ? "O" : "";
 
-    room.board[index] = mark;
-    const winner = getWinner(room.board);
+    if (!mark || currentRoom.turn !== mark || currentRoom.board[index]) return;
+
+    const nextRoom = {
+      ...currentRoom,
+      board: [...currentRoom.board]
+    };
+    nextRoom.board[index] = mark;
+    const winner = getWinner(nextRoom.board);
 
     if (winner) {
-      room.scores = roomScores(room);
-      room.scores[winner]++;
-      room.winner = winner;
-      room.status = "finished";
+      nextRoom.scores = roomScores(currentRoom);
+      nextRoom.scores[winner]++;
+      nextRoom.winner = winner;
+      nextRoom.status = "finished";
     } else {
-      room.turn = mark === "X" ? "O" : "X";
+      nextRoom.turn = mark === "X" ? "O" : "X";
     }
 
-    return room;
+    return nextRoom;
   });
 
   if (!result.committed) throw new Error("مش دورك أو الخانة محجوزة");
