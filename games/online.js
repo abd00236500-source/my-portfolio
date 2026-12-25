@@ -74,12 +74,15 @@ export async function joinRoom(code) {
   }
 
   const result = await runTransaction(roomRef, room => {
-    if (!room || room.status !== "waiting") return;
-    if (room.host === uid || room.guest) return;
+    const currentRoom = room || existingRoom;
+    if (!currentRoom || currentRoom.status !== "waiting") return;
+    if (currentRoom.host === uid || currentRoom.guest) return;
 
-    room.guest = uid;
-    room.status = "playing";
-    return room;
+    return {
+      ...currentRoom,
+      guest: uid,
+      status: "playing"
+    };
   });
 
   if (!result.committed) throw new Error("الغرفة غير موجودة أو ممتلئة");
