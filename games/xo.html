@@ -177,7 +177,7 @@ function newRound(){if($("game").dataset.online==="1")return;board=Array(9).fill
 render();
 </script>
 <script type="module">
-import { createRoom, joinRoom, listenRoom, makeMove, resetRoom } from "./online.js?v=7";
+import { createRoom, joinRoom, listenRoom, makeMove, resetRoom } from "./online.js?v=8";
 
 let active = false;
 let code = "";
@@ -203,7 +203,7 @@ function drawOnline() {
   });
 }
 
-window.play = async function(index) {
+async function onlinePlay(index) {
   if (!active) return originalPlay(index);
   if (!room || room.status !== "playing" || room.turn !== mark || onlineBoard[index]) return;
   try {
@@ -211,10 +211,13 @@ window.play = async function(index) {
   } catch (error) {
     $("status").textContent = error.message || "الحركة لم تنجح";
   }
-};
+}
+window.play = onlinePlay;
 
 function showGame(playerMark, roomCode) {
   active = true;
+  window.play = onlinePlay;
+  window.newRound = onlineNewRound;
   $("game").dataset.online = "1";
   mark = playerMark;
   code = roomCode;
@@ -292,7 +295,7 @@ $("joinRoomBtn").addEventListener("click", async () => {
   }
 });
 
-window.newRound = async function() {
+async function onlineNewRound() {
   if (!active) return originalNewRound();
   if (!room || room.status !== "finished") return;
   try {
@@ -300,7 +303,8 @@ window.newRound = async function() {
   } catch (error) {
     $("status").textContent = error.message || "تعذر بدء جولة جديدة";
   }
-};
+}
+window.newRound = onlineNewRound;
 
 window.goHome = function() {
   if (unsubscribe) unsubscribe();
