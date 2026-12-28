@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حجر ورقة مقص من غير غش</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:linear-gradient(160deg,#14142b,#241b4d 55%,#123);color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
+.card{width:min(520px,100%);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:28px;padding:24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+h1{margin:0 0 6px;font-size:30px}.sub{opacity:.85;line-height:1.7;margin:0 0 16px}
+.lock{display:inline-block;background:#0f3d2e;border:1px solid #2ee6a8;color:#b9ffe6;border-radius:999px;padding:8px 14px;font-weight:800;direction:ltr}
+.score{display:flex;gap:10px;margin:18px 0}.score div{flex:1;background:rgba(0,0,0,.25);border-radius:18px;padding:12px}.score b{display:block;font-size:30px}
+.arena{display:flex;align-items:center;justify-content:space-around;font-size:74px;min-height:112px}.arena small{display:block;font-size:15px;opacity:.85;margin-top:2px}
+.shake{animation:shake .45s ease-in-out}@keyframes shake{0%,100%{transform:translateY(0)}25%{transform:translateY(-14px) rotate(-6deg)}75%{transform:translateY(8px) rotate(6deg)}}
+#result{font-size:24px;font-weight:900;min-height:38px;margin:8px 0}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+button{border:0;border-radius:20px;padding:18px 6px;font-size:20px;font-weight:900;cursor:pointer;background:#ffd23f;color:#221a00;box-shadow:0 6px 0 #b98f00}button:active{transform:translateY(4px);box-shadow:0 2px 0 #b98f00}button span{display:block;font-size:44px;margin-bottom:6px}button:disabled{opacity:.45}
+#again{display:none;width:100%;margin-top:14px;background:#2ee6a8;box-shadow:0 6px 0 #159b6e}
+.note{font-size:14px;opacity:.75;line-height:1.7;margin:16px 0 0}
+</style>
+</head>
+<body>
+<main class="card">
+<a href="../games.html" style="display:inline-block;margin-bottom:14px;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.35);padding:10px 14px;border-radius:12px;font-weight:700">رجوع ←</a>
+<h1>حجر ورقة مقص ✊✋✌️</h1>
+<p class="sub">المرة دي اختياري مقفول قبل ما تدوس، وكود القفل باين فوق. لو غيّرته الكود هيتغيّر، يعني مفيش غش يا بوده 😄</p>
+<div class="lock" id="lock">🔒 LOCK #----</div>
+<section class="score"><div>انت<b id="youScore">0</b></div><div>تعادل<b id="drawScore">0</b></div><div>ايفي<b id="ivyScore">0</b></div></section>
+<section class="arena">
+<div><span id="youHand">❔</span><small>انت</small></div>
+<div style="font-size:24px;font-weight:900">ضد</div>
+<div><span id="ivyHand">🔒</span><small>ايفي</small></div>
+</section>
+<div id="result">اختار حركتك 👇</div>
+<section class="choices">
+<button data-choice="rock"><span>✊</span>حجر</button>
+<button data-choice="paper"><span>✋</span>ورقة</button>
+<button data-choice="scissors"><span>✌️</span>مقص</button>
+</section>
+<button id="again">جولة جديدة 🔄</button>
+<p class="note">أول واحد يوصل 5 يكسب الماتش. اللعبة بتشتغل من غير نت بعد ما تفتحها.</p>
+</main>
+<script>
+const hands={rock:'✊',paper:'✋',scissors:'✌️'};
+const names={rock:'حجر',paper:'ورقة',scissors:'مقص'};
+const beats={rock:'scissors',paper:'rock',scissors:'paper'};
+let ivyChoice='',salt='',scores={you:0,draw:0,ivy:0},locked=false;
+const $=id=>document.getElementById(id);
+function fingerprint(text){let h=2166136261;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16).toUpperCase().padStart(8,'0').slice(0,6)}
+function newRound(){
+  const keys=Object.keys(hands);
+  ivyChoice=keys[Math.floor(Math.random()*keys.length)];
+  salt=Math.random().toString(36).slice(2,10);
+  locked=false;
+  $('lock').textContent='🔒 LOCK #'+fingerprint(ivyChoice+':'+salt);
+  $('youHand').textContent='❔';$('ivyHand').textContent='🔒';
+  $('result').textContent='اختياري اتقفل خلاص… اختار حركتك 👇';
+  $('again').style.display='none';
+  document.querySelectorAll('[data-choice]').forEach(b=>b.disabled=false);
+}
+function play(you){
+  if(locked)return;locked=true;
+  document.querySelectorAll('[data-choice]').forEach(b=>b.disabled=true);
+  $('youHand').textContent=hands[you];$('ivyHand').textContent=hands[ivyChoice];
+  $('youHand').parentElement.classList.remove('shake');$('ivyHand').parentElement.classList.remove('shake');
+  void $('youHand').offsetWidth;
+  $('youHand').parentElement.classList.add('shake');$('ivyHand').parentElement.classList.add('shake');
+  let msg='';
+  if(you===ivyChoice){scores.draw++;msg='تعادل! اخترنا '+names[you]+' احنا الاتنين 🤝'}
+  else if(beats[you]===ivyChoice){scores.you++;msg='كسبت يا بوده 🎉 '+names[you]+' كسب '+names[ivyChoice]}
+  else{scores.ivy++;msg='كسبت أنا المرة دي 😄 '+names[ivyChoice]+' كسب '+names[you]}
+  $('youScore').textContent=scores.you;$('drawScore').textContent=scores.draw;$('ivyScore').textContent=scores.ivy;
+  if(scores.you===5||scores.ivy===5){
+    msg+=(scores.you===5?' — وكسبت الماتش كله يا بطل 🏆':' — وكسبت الماتش، العب تاني وانتقم 😏');
+    scores={you:0,draw:0,ivy:0};
+    $('again').textContent='ماتش جديد 🏆';
+  }else{$('again').textContent='جولة جديدة 🔄'}
+  $('result').textContent=msg;
+  $('again').style.display='block';
+}
+document.querySelectorAll('[data-choice]').forEach(b=>b.addEventListener('click',()=>play(b.dataset.choice)));
+$('again').addEventListener('click',newRound);
+newRound();
+</script>
+</body>
+</html>
