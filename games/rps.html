@@ -3,84 +3,258 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>حجر ورقة مقص من غير غش</title>
+<title>حجر ورقة مقص ✊✋✌️</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:linear-gradient(160deg,#14142b,#241b4d 55%,#123);color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
-.card{width:min(520px,100%);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:28px;padding:24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.card{width:min(560px,100%);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:28px;padding:24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 h1{margin:0 0 6px;font-size:30px}.sub{opacity:.85;line-height:1.7;margin:0 0 16px}
+.back{display:inline-block;margin-bottom:14px;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.35);padding:10px 14px;border-radius:12px;font-weight:700}
+.modes{display:grid;gap:12px}.mode{border:0;border-radius:20px;padding:18px;font-size:20px;font-weight:900;cursor:pointer;background:#ffd23f;color:#221a00;box-shadow:0 6px 0 #b98f00;text-align:right}.mode small{display:block;font-size:14px;font-weight:700;opacity:.75;margin-top:4px}
 .lock{display:inline-block;background:#0f3d2e;border:1px solid #2ee6a8;color:#b9ffe6;border-radius:999px;padding:8px 14px;font-weight:800;direction:ltr}
 .score{display:flex;gap:10px;margin:18px 0}.score div{flex:1;background:rgba(0,0,0,.25);border-radius:18px;padding:12px}.score b{display:block;font-size:30px}
 .arena{display:flex;align-items:center;justify-content:space-around;font-size:74px;min-height:112px}.arena small{display:block;font-size:15px;opacity:.85;margin-top:2px}
-.shake{animation:shake .45s ease-in-out}@keyframes shake{0%,100%{transform:translateY(0)}25%{transform:translateY(-14px) rotate(-6deg)}75%{transform:translateY(8px) rotate(6deg)}}
-#result{font-size:24px;font-weight:900;min-height:38px;margin:8px 0}
+#result{font-size:23px;font-weight:900;min-height:38px;margin:8px 0;line-height:1.5}
 .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
-button{border:0;border-radius:20px;padding:18px 6px;font-size:20px;font-weight:900;cursor:pointer;background:#ffd23f;color:#221a00;box-shadow:0 6px 0 #b98f00}button:active{transform:translateY(4px);box-shadow:0 2px 0 #b98f00}button span{display:block;font-size:44px;margin-bottom:6px}button:disabled{opacity:.45}
-#again{display:none;width:100%;margin-top:14px;background:#2ee6a8;box-shadow:0 6px 0 #159b6e}
-.note{font-size:14px;opacity:.75;line-height:1.7;margin:16px 0 0}
+.choice{border:0;border-radius:20px;padding:18px 6px;font-size:20px;font-weight:900;cursor:pointer;background:#ffd23f;color:#221a00;box-shadow:0 6px 0 #b98f00}.choice span{display:block;font-size:44px;margin-bottom:6px}.choice:disabled{opacity:.45}
+.big{display:none;width:100%;margin-top:14px;border:0;border-radius:20px;padding:16px;font-size:19px;font-weight:900;cursor:pointer;background:#2ee6a8;color:#063;box-shadow:0 6px 0 #159b6e}
+input,textarea{width:100%;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.3);color:#fff;padding:14px;font-size:17px;margin:8px 0;text-align:center}
+textarea{direction:ltr;font-size:12px;min-height:74px}
+.act{width:100%;border:0;border-radius:16px;padding:15px;font-size:18px;font-weight:900;cursor:pointer;background:#55d8ff;color:#06101e;margin:6px 0}
+.note{font-size:14px;opacity:.8;line-height:1.8;margin:14px 0 0}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
 <main class="card">
-<a href="../games.html" style="display:inline-block;margin-bottom:14px;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.35);padding:10px 14px;border-radius:12px;font-weight:700">رجوع ←</a>
+<a class="back" href="../games.html">رجوع ←</a>
 <h1>حجر ورقة مقص ✊✋✌️</h1>
-<p class="sub">المرة دي اختياري مقفول قبل ما تدوس، وكود القفل باين فوق. لو غيّرته الكود هيتغيّر، يعني مفيش غش يا بوده 😄</p>
+<p class="sub">اختار طريقة اللعب يا بوده. أول واحد يوصل 5 يكسب الماتش، ومفيش غش: الاختيارات بتتقفل وتتخفى لحد ما الاتنين يختاروا.</p>
+<section id="menu" class="modes">
+<button class="mode" data-mode="cpu">🤖 ضد الكمبيوتر<small>كل ما تكسب الدور يصعب والكمبيوتر يتعلم نمطك</small></button>
+<button class="mode" data-mode="same">🆚 1 ضد 1 على نفس التلفون<small>الأول يختار ويتخفى، وبعدين التاني يختار</small></button>
+<button class="mode" data-mode="online">🌐 أونلاين بكود<small>اعمل غرفة وابعت الكود لصاحبك على تلفون تاني</small></button>
+<button class="mode" data-mode="local">📶 Local Network<small>نفس نقطة الاتصال أو الواي فاي، بتبادل كود يدوي من غير سيرفر لعب</small></button>
+</section>
+<section id="setup" class="hidden"></section>
+<section id="game" class="hidden">
 <div class="lock" id="lock">🔒 LOCK #----</div>
-<section class="score"><div>انت<b id="youScore">0</b></div><div>تعادل<b id="drawScore">0</b></div><div>ايفي<b id="ivyScore">0</b></div></section>
+<section class="score"><div><span id="leftName">انت</span><b id="leftScore">0</b></div><div>تعادل<b id="drawScore">0</b></div><div><span id="rightName">الخصم</span><b id="rightScore">0</b></div></section>
 <section class="arena">
-<div><span id="youHand">❔</span><small>انت</small></div>
+<div><span id="leftHand">❔</span><small id="leftLabel">انت</small></div>
 <div style="font-size:24px;font-weight:900">ضد</div>
-<div><span id="ivyHand">🔒</span><small>ايفي</small></div>
+<div><span id="rightHand">🔒</span><small id="rightLabel">الخصم</small></div>
 </section>
 <div id="result">اختار حركتك 👇</div>
 <section class="choices">
-<button data-choice="rock"><span>✊</span>حجر</button>
-<button data-choice="paper"><span>✋</span>ورقة</button>
-<button data-choice="scissors"><span>✌️</span>مقص</button>
+<button class="choice" data-choice="rock"><span>✊</span>حجر</button>
+<button class="choice" data-choice="paper"><span>✋</span>ورقة</button>
+<button class="choice" data-choice="scissors"><span>✌️</span>مقص</button>
 </section>
-<button id="again">جولة جديدة 🔄</button>
-<p class="note">أول واحد يوصل 5 يكسب الماتش. اللعبة بتشتغل من غير نت بعد ما تفتحها.</p>
+<button class="big" id="again">جولة جديدة 🔄</button>
+<button class="act" id="toMenu">رجوع لطرق اللعب</button>
+</section>
+<p class="note" id="footNote"></p>
 </main>
 <script>
 const hands={rock:'✊',paper:'✋',scissors:'✌️'};
 const names={rock:'حجر',paper:'ورقة',scissors:'مقص'};
 const beats={rock:'scissors',paper:'rock',scissors:'paper'};
-let ivyChoice='',salt='',scores={you:0,draw:0,ivy:0},locked=false;
+const counter={rock:'paper',paper:'scissors',scissors:'rock'};
+const keys=Object.keys(hands);
 const $=id=>document.getElementById(id);
-function fingerprint(text){let h=2166136261;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16).toUpperCase().padStart(8,'0').slice(0,6)}
-function newRound(){
-  const keys=Object.keys(hands);
-  ivyChoice=keys[Math.floor(Math.random()*keys.length)];
-  salt=Math.random().toString(36).slice(2,10);
-  locked=false;
-  $('lock').textContent='🔒 LOCK #'+fingerprint(ivyChoice+':'+salt);
-  $('youHand').textContent='❔';$('ivyHand').textContent='🔒';
-  $('result').textContent='اختياري اتقفل خلاص… اختار حركتك 👇';
-  $('again').style.display='none';
-  document.querySelectorAll('[data-choice]').forEach(b=>b.disabled=false);
+let mode='',scores={L:0,D:0,R:0},busy=false;
+function fingerprint(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16).toUpperCase().padStart(8,'0').slice(0,6)}
+function salt(){return Math.random().toString(36).slice(2,12)}
+function show(id){['menu','setup','game'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+function setNames(l,r){$('leftName').textContent=l;$('rightName').textContent=r;$('leftLabel').textContent=l;$('rightLabel').textContent=r}
+function drawScores(){$('leftScore').textContent=scores.L;$('drawScore').textContent=scores.D;$('rightScore').textContent=scores.R}
+function enableChoices(on){document.querySelectorAll('[data-choice]').forEach(b=>b.disabled=!on)}
+function resetArena(msg){$('leftHand').textContent='❔';$('rightHand').textContent='🔒';$('result').textContent=msg;$('again').style.display='none';enableChoices(true);busy=false}
+function outcome(l,r){return l===r?'D':(beats[l]===r?'L':'R')}
+function finishRound(l,r,leftWho,rightWho){
+  $('leftHand').textContent=hands[l];$('rightHand').textContent=hands[r];enableChoices(false);
+  const o=outcome(l,r);scores[o]++;drawScores();
+  let msg=o==='D'?'تعادل! اخترتوا '+names[l]+' انتوا الاتنين 🤝':o==='L'?'كسب '+leftWho+' 🎉 '+names[l]+' كسب '+names[r]:'كسب '+rightWho+' 😄 '+names[r]+' كسب '+names[l];
+  if(scores.L===5||scores.R===5){msg+=' — وكسب الماتش كله '+(scores.L===5?leftWho:rightWho)+' 🏆';scores={L:0,D:0,R:0};$('again').textContent='ماتش جديد 🏆'}else $('again').textContent='جولة جديدة 🔄';
+  $('result').textContent=msg;$('again').style.display='block';busy=false;
+  return o;
 }
-function play(you){
-  if(locked)return;locked=true;
-  document.querySelectorAll('[data-choice]').forEach(b=>b.disabled=true);
-  $('youHand').textContent=hands[you];$('ivyHand').textContent=hands[ivyChoice];
-  $('youHand').parentElement.classList.remove('shake');$('ivyHand').parentElement.classList.remove('shake');
-  void $('youHand').offsetWidth;
-  $('youHand').parentElement.classList.add('shake');$('ivyHand').parentElement.classList.add('shake');
-  let msg='';
-  if(you===ivyChoice){scores.draw++;msg='تعادل! اخترنا '+names[you]+' احنا الاتنين 🤝'}
-  else if(beats[you]===ivyChoice){scores.you++;msg='كسبت يا بوده 🎉 '+names[you]+' كسب '+names[ivyChoice]}
-  else{scores.ivy++;msg='كسبت أنا المرة دي 😄 '+names[ivyChoice]+' كسب '+names[you]}
-  $('youScore').textContent=scores.you;$('drawScore').textContent=scores.draw;$('ivyScore').textContent=scores.ivy;
-  if(scores.you===5||scores.ivy===5){
-    msg+=(scores.you===5?' — وكسبت الماتش كله يا بطل 🏆':' — وكسبت الماتش، العب تاني وانتقم 😏');
-    scores={you:0,draw:0,ivy:0};
-    $('again').textContent='ماتش جديد 🏆';
-  }else{$('again').textContent='جولة جديدة 🔄'}
-  $('result').textContent=msg;
-  $('again').style.display='block';
+let cpuChoice='',cpuSalt='',history=[],transitions={},level=1;
+function predict(){
+  if(!history.length)return keys[Math.floor(Math.random()*3)];
+  const last=history[history.length-1],tr=transitions[last]||{};
+  let best=null,bestN=0;
+  for(const k of keys){const n=(tr[k]||0)*2+history.filter(h=>h===k).length;if(n>bestN){bestN=n;best=k}}
+  return best||last;
 }
-document.querySelectorAll('[data-choice]').forEach(b=>b.addEventListener('click',()=>play(b.dataset.choice)));
-$('again').addEventListener('click',newRound);
-newRound();
+function cpuRound(){
+  const smartChance=Math.min(.15+(level-1)*.15,.85);
+  cpuChoice=Math.random()<smartChance?counter[predict()]:keys[Math.floor(Math.random()*3)];
+  cpuSalt=salt();
+  $('lock').textContent='🔒 LOCK #'+fingerprint(cpuChoice+':'+cpuSalt)+' · مستوى '+level;
+  resetArena('اختيار الكمبيوتر اتقفل خلاص… اختار حركتك 👇');
+}
+function cpuPlay(you){
+  if(busy)return;busy=true;
+  const prev=history[history.length-1];
+  if(prev){transitions[prev]=transitions[prev]||{};transitions[prev][you]=(transitions[prev][you]||0)+1}
+  history.push(you);
+  const o=finishRound(you,cpuChoice,'بوده','الكمبيوتر');
+  if(o==='L'){level++;$('result').textContent+=' المستوى بقى '+level+' والكمبيوتر هيتعلم نمطك أكتر 📈'}
+}
+let p1Choice='';
+function sameRound(){p1Choice='';$('lock').textContent='🙈 اختيار اللاعب الأول هيتخفى';resetArena('اللاعب الأول يختار دلوقتي، وبعدين يسلّم التلفون 👇')}
+function samePlay(c){
+  if(busy)return;
+  if(!p1Choice){p1Choice=c;$('leftHand').textContent='🔒';$('result').textContent='اتقفل اختيار الأول 🔒 سلّم التلفون للاعب التاني يختار 👇';return}
+  busy=true;finishRound(p1Choice,c,'اللاعب الأول','اللاعب التاني');
+}
+let myChoice='',mySalt='',peerCommit='',peerReveal=null,roundNo=1,sendFn=null,scoredRound=0;
+function netRound(msg){
+  myChoice='';peerCommit='';peerReveal=null;
+  if(mode==='local')$('lock').textContent='🔒 اختيارات مخفية لحد ما الاتنين يختاروا';
+  resetArena(msg||'اختار حركتك، هتتخفى لحد ما صاحبك يختار 👇');
+}
+async function netPlay(c){
+  if(busy||myChoice)return;busy=true;myChoice=c;mySalt=salt();enableChoices(false);
+  $('leftHand').textContent='🔒';$('result').textContent='اختيارك اتقفل ومخفي 🔒 مستني صاحبك يختار…';
+  await sendFn({type:'commit',round:roundNo,hash:fingerprint(c+':'+mySalt)});
+  maybeReveal();
+}
+async function maybeReveal(){
+  if(myChoice&&peerCommit&&!(peerReveal&&peerReveal.mineSent)){
+    peerReveal=peerReveal||{};peerReveal.mineSent=true;
+    await sendFn({type:'reveal',round:roundNo,choice:myChoice,salt:mySalt});
+  }
+  maybeFinishNet();
+}
+function maybeFinishNet(){
+  if(!myChoice||!peerReveal||!peerReveal.choice)return;
+  if(fingerprint(peerReveal.choice+':'+peerReveal.salt)!==peerCommit){$('result').textContent='صاحبك غيّر اختياره بعد القفل! الجولة اتلغت 🚫';$('again').style.display='block';return}
+  if(scoredRound===roundNo)return;scoredRound=roundNo;
+  finishRound(myChoice,peerReveal.choice,'انت','صاحبك');
+}
+async function onNetMessage(m){
+  if(!m)return;
+  if(m.type==='commit'&&m.round===roundNo){peerCommit=m.hash;maybeReveal()}
+  else if(m.type==='reveal'&&m.round===roundNo){peerReveal={...(peerReveal||{}),choice:m.choice,salt:m.salt};maybeFinishNet()}
+  else if(m.type==='next'&&m.round>roundNo){roundNo=m.round;netRound('جولة '+roundNo+' — اختار حركتك 👇')}
+}
+let pc=null,dc=null;
+function setupLocal(){
+  show('setup');$('footNote').textContent='الطريقة دي بتشتغل على نفس نقطة الاتصال أو الواي فاي من غير سيرفر لعب: بتتبادلوا كودين يدوياً مرة واحدة في الأول. الصفحة نفسها لازم تكون مفتوحة عند الاتنين الأول.';
+  $('setup').innerHTML='<h2>📶 Local Network</h2><p class="sub">واحد يعمل «إنشاء» والتاني «دخول»، وتبعتوا الأكواد لبعض (واتساب أو نسخ ولصق) وانتوا على نفس نقطة الاتصال.</p><button class="act" id="locHost">إنشاء لعبة</button><button class="act" id="locJoin">دخول لعبة</button><div id="locBox"></div><button class="act" id="locBack">رجوع</button>';
+  $('locBack').onclick=()=>show('menu');
+  const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+  const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.trim()))));
+  function newPC(){
+    pc=new RTCPeerConnection({iceServers:[]});
+    pc.ondatachannel=e=>{dc=e.channel;wireDC()};
+    return new Promise(res=>{pc.onicecandidate=e=>{if(!e.candidate)res()};setTimeout(res,2500)});
+  }
+  function wireDC(){
+    dc.onopen=()=>{setNames('انت','صاحبك');scores={L:0,D:0,R:0};drawScores();roundNo=1;scoredRound=0;show('game');netRound('اتصلتوا 📶 اختار حركتك 👇')};
+    dc.onmessage=e=>onNetMessage(JSON.parse(e.data));
+    sendFn=async m=>{if(dc&&dc.readyState==='open')dc.send(JSON.stringify(m))};
+  }
+  $('locHost').onclick=async()=>{
+    const done=newPC();dc=pc.createDataChannel('rps');wireDC();
+    await pc.setLocalDescription(await pc.createOffer());await done;
+    $('locBox').innerHTML='<p class="sub">ابعت الكود ده لصاحبك، وبعدين الصق الكود اللي هيرجعهولك:</p><textarea id="locOut" readonly>'+enc(pc.localDescription)+'</textarea><button class="act" id="locCopy">نسخ الكود</button><textarea id="locIn" placeholder="الصق كود صاحبك هنا"></textarea><button class="act" id="locGo">اتصال</button>';
+    $('locCopy').onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText($('locOut').value);$('locCopy').textContent='اتنسخ ✅'};
+    $('locGo').onclick=async()=>{try{await pc.setRemoteDescription(dec($('locIn').value));$('locGo').textContent='بيتصل…'}catch(e){alert('الكود مش مظبوط، انسخه كامل وحاول تاني')}};
+  };
+  $('locJoin').onclick=()=>{
+    $('locBox').innerHTML='<p class="sub">الصق كود صاحبك اللي عمل إنشاء:</p><textarea id="locIn" placeholder="الصق الكود هنا"></textarea><button class="act" id="locGo">عمل كود الرد</button><div id="locAns"></div>';
+    $('locGo').onclick=async()=>{
+      try{const done=newPC();await pc.setRemoteDescription(dec($('locIn').value));await pc.setLocalDescription(await pc.createAnswer());await done;
+      $('locAns').innerHTML='<p class="sub">ابعت كود الرد ده لصاحبك:</p><textarea id="locOut" readonly>'+enc(pc.localDescription)+'</textarea><button class="act" id="locCopy">نسخ كود الرد</button>';
+      $('locCopy').onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText($('locOut').value);$('locCopy').textContent='اتنسخ ✅'};
+      }catch(e){alert('الكود مش مظبوط، انسخه كامل وحاول تاني')}
+    };
+  };
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{
+  mode=b.dataset.mode;scores={L:0,D:0,R:0};drawScores();$('footNote').textContent='';
+  if(mode==='cpu'){setNames('انت','الكمبيوتر');level=1;history=[];transitions={};show('game');cpuRound()}
+  else if(mode==='same'){setNames('اللاعب الأول','اللاعب التاني');show('game');sameRound()}
+  else if(mode==='local'){setupLocal()}
+  else if(mode==='online'&&window.setupOnline){window.setupOnline()}
+}));
+document.querySelectorAll('[data-choice]').forEach(b=>b.addEventListener('click',()=>{
+  const c=b.dataset.choice;
+  if(mode==='cpu')cpuPlay(c);else if(mode==='same')samePlay(c);else netPlay(c);
+}));
+$('again').addEventListener('click',async()=>{
+  if(mode==='cpu')cpuRound();
+  else if(mode==='same')sameRound();
+  else{roundNo++;await sendFn({type:'next',round:roundNo});netRound('جولة '+roundNo+' — اختار حركتك 👇')}
+});
+$('toMenu').addEventListener('click',()=>show('menu'));
+window.__rps={netRound,onNetMessage,setSend:f=>sendFn=f,setNames,drawScores,show,resetScores:()=>{scores={L:0,D:0,R:0};drawScores()},setRound:n=>{roundNo=n;scoredRound=0},fingerprint,$,setMode:m=>mode=m};
+</script>
+<script type="module">
+import {auth,db,signInAnonymously} from "./firebase-config.js";
+import {ref,get,runTransaction,onValue} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+const R=window.__rps,$=R.$;
+let uidPromise=null,roomCode='',myMark='X',unsub=null,lastRound=0;
+async function uid(){if(!uidPromise)uidPromise=(async()=>{if(auth.authStateReady)await auth.authStateReady();if(auth.currentUser)return auth.currentUser.uid;return (await signInAnonymously(auth)).user.uid})();return uidPromise}
+function genCode(){const ch="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";return Array.from({length:6},()=>ch[Math.floor(Math.random()*ch.length)]).join("")}
+window.setupOnline=()=>{
+  R.setMode('online');R.show('setup');$('footNote').textContent='الأونلاين بيستخدم نفس غرف Firebase بتاعة إكس أو، والاختيارات بتتقفل بهاش وتتخفى لحد ما الاتنين يختاروا.';
+  $('setup').innerHTML='<h2>🌐 أونلاين</h2><button class="act" id="onCreate">إنشاء غرفة</button><input id="onCode" maxlength="6" placeholder="كود الغرفة 6 حروف/أرقام" style="direction:ltr;text-transform:uppercase"><button class="act" id="onJoin">دخول بالكود</button><div id="onMsg"></div><button class="act" id="onBack">رجوع</button>';
+  $('onBack').onclick=()=>R.show('menu');
+  $('onCreate').onclick=async()=>{
+    const me=await uid();
+    for(let i=0;i<5;i++){const code=genCode();
+      const res=await runTransaction(ref(db,"rooms/"+code),room=>room!==null?undefined:{host:me,guest:"",status:"waiting",game:"rps",round:1,commits:{},reveals:{},scores:{X:0,O:0,D:0}});
+      if(res.committed){enterRoom(code,'X');return}
+    }
+    $('onMsg').textContent='حصلت مشكلة، حاول تاني';
+  };
+  $('onJoin').onclick=async()=>{
+    const code=$('onCode').value.trim().toUpperCase();
+    if(!/^[A-Z0-9]{6}$/.test(code)){$('onMsg').textContent='الكود لازم يكون 6 حروف أو أرقام';return}
+    const me=await uid();
+    const snap=await get(ref(db,"rooms/"+code));const room=snap.val();
+    if(!room){$('onMsg').textContent='الغرفة غير موجودة';return}
+    if(room.game!=="rps"){$('onMsg').textContent='دي غرفة لعبة تانية، اتأكد من الكود';return}
+    if(room.host===me){enterRoom(code,'X');return}
+    if(room.guest===me){enterRoom(code,'O');return}
+    if(room.guest){$('onMsg').textContent='الغرفة ممتلئة';return}
+    const res=await runTransaction(ref(db,"rooms/"+code),r=>{
+      const cur=r||room;
+      if(cur.guest&&cur.guest!==me)return;
+      return {...cur,guest:me,status:"playing"};
+    });
+    if(res.committed)enterRoom(code,'O');else $('onMsg').textContent='الغرفة ممتلئة أو اتقفلت';
+  };
+};
+function enterRoom(code,mark){
+  roomCode=code;myMark=mark;lastRound=0;
+  R.setNames('انت','صاحبك');R.resetScores();R.show('game');
+  $('lock').textContent='🌐 كود الغرفة: '+code;
+  R.netRound(mark==='X'?'ابعت الكود '+code+' لصاحبك، واختار حركتك 👇':'دخلت الغرفة '+code+'، اختار حركتك 👇');
+  R.setSend(async m=>{
+    await runTransaction(ref(db,"rooms/"+roomCode),r=>{
+      if(!r)return r;const room={...r,commits:{...(r.commits||{})},reveals:{...(r.reveals||{})}};
+      if(m.type==='commit'&&m.round===room.round)room.commits[myMark]=m.hash;
+      else if(m.type==='reveal'&&m.round===room.round)room.reveals[myMark]={choice:m.choice,salt:m.salt};
+      else if(m.type==='next'&&m.round===room.round+1){room.round=m.round;room.commits={};room.reveals={}}
+      else return;
+      return room;
+    });
+  });
+  if(unsub)unsub();
+  unsub=onValue(ref(db,"rooms/"+code),snap=>{
+    const room=snap.val();if(!room)return;
+    const other=myMark==='X'?'O':'X';
+    if(room.round!==lastRound){if(lastRound!==0){R.setRound(room.round);R.netRound('جولة '+room.round+' — اختار حركتك 👇')}else R.setRound(room.round);lastRound=room.round}
+    const c=room.commits&&room.commits[other],rv=room.reveals&&room.reveals[other];
+    if(c)R.onNetMessage({type:'commit',round:room.round,hash:c});
+    if(rv)R.onNetMessage({type:'reveal',round:room.round,choice:rv.choice,salt:rv.salt});
+  });
+}
 </script>
 </body>
 </html>
