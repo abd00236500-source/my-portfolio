@@ -2,41 +2,66 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#070b16">
 <title>حجر ورقة مقص ✊✋✌️</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:linear-gradient(160deg,#14142b,#241b4d 55%,#123);color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
-.card{width:min(560px,100%);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:28px;padding:24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
-h1{margin:0 0 6px;font-size:30px}.sub{opacity:.85;line-height:1.7;margin:0 0 16px}
-.back{display:inline-block;margin-bottom:14px;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.35);padding:10px 14px;border-radius:12px;font-weight:700}
-.modes{display:grid;gap:12px}.mode{border:0;border-radius:20px;padding:18px;font-size:20px;font-weight:900;cursor:pointer;background:#ffd23f;color:#221a00;box-shadow:0 6px 0 #b98f00;text-align:right}.mode small{display:block;font-size:14px;font-weight:700;opacity:.75;margin-top:4px}
-.lock{display:inline-block;background:#0f3d2e;border:1px solid #2ee6a8;color:#b9ffe6;border-radius:999px;padding:8px 14px;font-weight:800;direction:ltr}
-.score{display:flex;gap:10px;margin:18px 0}.score div{flex:1;background:rgba(0,0,0,.25);border-radius:18px;padding:12px}.score b{display:block;font-size:30px}
-.arena{display:flex;align-items:center;justify-content:space-around;font-size:74px;min-height:112px}.arena small{display:block;font-size:15px;opacity:.85;margin-top:2px}
-#result{font-size:23px;font-weight:900;min-height:38px;margin:8px 0;line-height:1.5}
-.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
-.choice{border:0;border-radius:20px;padding:18px 6px;font-size:20px;font-weight:900;cursor:pointer;background:#ffd23f;color:#221a00;box-shadow:0 6px 0 #b98f00}.choice span{display:block;font-size:44px;margin-bottom:6px}.choice:disabled{opacity:.45}
-.big{display:none;width:100%;margin-top:14px;border:0;border-radius:20px;padding:16px;font-size:19px;font-weight:900;cursor:pointer;background:#2ee6a8;color:#063;box-shadow:0 6px 0 #159b6e}
-input,textarea{width:100%;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.3);color:#fff;padding:14px;font-size:17px;margin:8px 0;text-align:center}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#172c50,#070b16 70%);color:#fff;font-family:Arial,sans-serif;padding:18px}
+.wrap{max-width:520px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{color:#55d8ff;font-size:22px;font-weight:900;letter-spacing:2px;text-shadow:0 0 20px #55d8ff70}
+.back{color:#dbeaff;text-decoration:none;border:1px solid #344765;padding:9px 12px;border-radius:12px}
+h1{text-align:center;font-size:38px;margin:35px 0 8px}
+h1 span{color:#55d8ff;text-shadow:0 0 28px #55d8ff55}
+.sub{text-align:center;color:#aab8d2;line-height:1.8;margin-bottom:25px}
+.panel{background:linear-gradient(145deg,#172b49,#0b1223);border:1px solid #263e62;border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 12px 35px #0003}
+.modes{display:grid;gap:12px}
+button{font-family:inherit;cursor:pointer;border:0;border-radius:13px;padding:14px;font-size:16px;font-weight:bold}
+.mode{background:#14243b;color:#fff;border:1px solid #345477;text-align:right;display:flex;align-items:center;gap:14px}
+.mode .ico{font-size:28px}
+.mode small{display:block;color:#aab8d2;font-weight:normal;margin-top:5px}
+.mode:hover{border-color:#55d8ff}
+.mode:active,.action:active,.act:active,.choice:active{transform:scale(.98)}
+.lock{display:block;text-align:center;background:#0b1426;border:1px solid #263e62;color:#55d8ff;border-radius:13px;padding:10px 14px;font-weight:bold;direction:ltr}
+.score{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:14px 0}
+.score div{background:#0b1426;border:1px solid #263e62;border-radius:13px;padding:10px 4px;color:#aab8d2;font-size:13px}
+.score b{display:block;color:#55d8ff;font-size:24px;margin-top:5px}
+.arena{display:flex;align-items:center;justify-content:space-around;font-size:74px;min-height:112px;text-align:center}
+.arena small{display:block;font-size:15px;color:#aab8d2;margin-top:2px}
+#result{text-align:center;color:#dbeaff;font-size:20px;font-weight:bold;min-height:34px;margin:12px 0;line-height:1.6}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
+.choice{background:#14243b;border:1px solid #345477;color:#fff;border-radius:17px;padding:16px 6px;font-size:17px}
+.choice span{display:block;font-size:44px;margin-bottom:6px}
+.choice:hover{border-color:#55d8ff}
+.choice:disabled{opacity:.45}
+.big{display:none;width:100%;background:#55d8ff;color:#06101e;margin:6px 0}
+.act{width:100%;background:#55d8ff;color:#06101e;margin:6px 0}
+#toMenu,#locBack{background:#263b55;color:#fff}
+input,textarea{width:100%;border-radius:12px;border:1px solid #345477;background:#0b1426;color:#fff;padding:14px;font-size:16px;margin:8px 0;text-align:center;font-family:inherit}
 textarea{direction:ltr;font-size:12px;min-height:74px}
-.act{width:100%;border:0;border-radius:16px;padding:15px;font-size:18px;font-weight:900;cursor:pointer;background:#55d8ff;color:#06101e;margin:6px 0}
-.note{font-size:14px;opacity:.8;line-height:1.8;margin:14px 0 0}
+h2{text-align:center;color:#55d8ff}
+.note{font-size:12px;color:#8295b5;text-align:center;line-height:1.8}
 .hidden{display:none!important}
+footer{text-align:center;color:#7889a7;font-size:12px;margin:25px 0}
 </style>
 </head>
 <body>
-<main class="card">
+<main class="wrap">
+<header>
+<div class="logo">ABDO ARCADE</div>
 <a class="back" href="../games.html">رجوع ←</a>
-<h1>حجر ورقة مقص ✊✋✌️</h1>
-<p class="sub">اختار طريقة اللعب يا بوده. أول واحد يوصل 5 يكسب الماتش، ومفيش غش: الاختيارات بتتقفل وتتخفى لحد ما الاتنين يختاروا.</p>
-<section id="menu" class="modes">
-<button class="mode" data-mode="cpu">🤖 ضد الكمبيوتر<small>كل ما تكسب الدور يصعب والكمبيوتر يتعلم نمطك</small></button>
-<button class="mode" data-mode="same">🆚 1 ضد 1 على نفس التلفون<small>الأول يختار ويتخفى، وبعدين التاني يختار</small></button>
-<button class="mode" data-mode="online">🌐 أونلاين بكود<small>اعمل غرفة وابعت الكود لصاحبك على تلفون تاني</small></button>
-<button class="mode" data-mode="local">📶 Local Network<small>نفس نقطة الاتصال أو الواي فاي، بتبادل كود يدوي من غير سيرفر لعب</small></button>
-</section>
-<section id="setup" class="hidden"></section>
-<section id="game" class="hidden">
+</header>
+<h1>✊ <span>حجر ورقة مقص</span> ✌️</h1>
+<p class="sub">اختار طريقة اللعب يا بوده وابدأ التحدي! أول واحد يوصل 5 يكسب الماتش، ومفيش غش: الاختيارات بتتقفل وتتخفى لحد ما الاتنين يختاروا.</p>
+<section id="menu" class="panel"><div class="modes">
+<button class="mode" data-mode="cpu"><span class="ico">🤖</span><span>ضد الكمبيوتر<small>كل ما تكسب الدور يصعب والكمبيوتر يتعلم نمطك</small></span></button>
+<button class="mode" data-mode="same"><span class="ico">🆚</span><span>1 ضد 1 على نفس التلفون<small>الأول يختار ويتخفى، وبعدين التاني يختار</small></span></button>
+<button class="mode" data-mode="online"><span class="ico">🌐</span><span>أونلاين بكود<small>اعمل غرفة وابعت الكود لصاحبك على تلفون تاني</small></span></button>
+<button class="mode" data-mode="local"><span class="ico">📶</span><span>Local Network<small>نفس نقطة الاتصال أو الواي فاي، بتبادل كود يدوي من غير سيرفر لعب</small></span></button>
+</div></section>
+<section id="setup" class="panel hidden"></section>
+<section id="game" class="panel hidden">
 <div class="lock" id="lock">🔒 LOCK #----</div>
 <section class="score"><div><span id="leftName">انت</span><b id="leftScore">0</b></div><div>تعادل<b id="drawScore">0</b></div><div><span id="rightName">الخصم</span><b id="rightScore">0</b></div></section>
 <section class="arena">
@@ -54,6 +79,7 @@ textarea{direction:ltr;font-size:12px;min-height:74px}
 <button class="act" id="toMenu">رجوع لطرق اللعب</button>
 </section>
 <p class="note" id="footNote"></p>
+<footer>ABDO ARCADE © 2026</footer>
 </main>
 <script>
 const hands={rock:'✊',paper:'✋',scissors:'✌️'};
