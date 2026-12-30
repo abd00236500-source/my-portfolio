@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070b16">
+<meta name="description" content="لعبة المارد الأزرق في موقع المعلم عبدو: فكر في شخصية أو حاجة والمارد هيخمنها بأسئلة">
+<title>المارد الأزرق | المعلم عبدو</title>
+<style>
+:root{color-scheme:dark;--bg:#070b16;--panel:#101b31;--cyan:#55d8ff;--muted:#aab8d2;--blue:#2f7bff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#172c50 0%,var(--bg) 65%);color:#fff;font-family:Arial,sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:auto;padding:22px 16px 40px}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-size:24px;font-weight:900;letter-spacing:2px;color:var(--cyan);text-shadow:0 0 20px #55d8ff70}
+a{color:inherit;text-decoration:none}
+.back{border:1px solid #344765;padding:10px 13px;border-radius:12px}
+h1{text-align:center;font-size:clamp(34px,8vw,56px);margin:26px 0 6px;color:var(--cyan);text-shadow:0 0 28px #55d8ff55}
+.sub{text-align:center;color:var(--muted);line-height:1.9;margin:0 auto 10px;max-width:520px}
+.stage{text-align:center}
+.genie{width:min(300px,78vw);height:auto;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 18px 30px #2f7bff55)}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.bubble{position:relative;background:linear-gradient(145deg,#172b49,#0b1223);border:1px solid #263e62;border-radius:22px;padding:22px;margin:6px auto 18px;max-width:600px;min-height:110px}
+.bubble:before{content:"";position:absolute;top:-12px;right:50%;margin-right:-12px;border:12px solid transparent;border-bottom-color:#263e62;border-top:0}
+.qnum{color:var(--cyan);font-size:13px;letter-spacing:1px;margin-bottom:8px}
+.qtext{font-size:clamp(20px,5vw,27px);font-weight:bold;line-height:1.7}
+.answers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:600px;margin:auto}
+button{font-family:inherit;cursor:pointer}
+.ans{border:1px solid #344765;background:#101b31;color:#fff;font-size:20px;font-weight:bold;padding:18px 8px;border-radius:16px;transition:transform .15s,border-color .15s,background .15s}
+.ans:active{transform:scale(.96)}
+.ans.yes{border-color:#2ecc7155}.ans.yes:hover{background:#123324;border-color:#2ecc71}
+.ans.no{border-color:#ff5b5b55}.ans.no:hover{background:#33121a;border-color:#ff5b5b}
+.ans.dunno:hover{border-color:var(--cyan);background:#12283d}
+.bigbtn{display:inline-block;background:var(--cyan);color:#06101e;font-weight:bold;font-size:19px;padding:16px 30px;border:0;border-radius:14px;margin:6px}
+.bigbtn:active{transform:scale(.97)}
+.ghostbtn{display:inline-block;background:#101b31;color:#fff;font-weight:bold;font-size:17px;padding:15px 24px;border:1px solid #344765;border-radius:14px;margin:6px}
+.guess-emoji{font-size:64px;line-height:1.2}
+.guess-name{font-size:clamp(28px,7vw,42px);font-weight:900;color:var(--cyan)}
+.progress{max-width:600px;margin:0 auto 14px;height:10px;background:#0b1426;border:1px solid #263e62;border-radius:20px;overflow:hidden}
+.progress div{height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));width:0;transition:width .4s}
+footer{text-align:center;color:#7889a7;font-size:13px;padding-top:35px}
+.hidden{display:none}
+@media(max-width:480px){.answers{gap:8px}.ans{font-size:17px;padding:16px 4px}}
+@media(prefers-reduced-motion:reduce){.genie{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<nav>
+<div class="logo">المعلم عبدو</div>
+<a class="back" href="../games.html">← رجوع للألعاب</a>
+</nav>
+<h1>🧞 المارد الأزرق</h1>
+<p class="sub">فكر في شخصية أو حيوان أو أكلة أو حاجة، وأنا هسألك أسئلة وأخمن اللي في دماغك!</p>
+
+<div class="stage">
+<svg class="genie" viewBox="0 0 300 340" role="img" aria-label="المارد الأزرق">
+  <!-- smoke tail -->
+  <path d="M150 300 C120 285 105 265 118 248 C128 235 145 240 150 228 C155 240 172 235 182 248 C195 265 180 285 150 300 Z" fill="#55d8ff" opacity="0.55"/>
+  <path d="M150 315 C135 305 130 295 140 288 C146 284 154 284 160 288 C170 295 165 305 150 315 Z" fill="#55d8ff" opacity="0.35"/>
+  <!-- lamp -->
+  <path d="M95 322 C120 306 180 306 205 322 C185 334 115 334 95 322 Z" fill="#f5c542"/>
+  <path d="M205 322 L232 312 L226 326 L205 328 Z" fill="#f5c542"/>
+  <circle cx="150" cy="306" r="7" fill="#ffd970"/>
+  <!-- body -->
+  <path d="M105 240 C100 190 112 158 150 152 C188 158 200 190 195 240 C175 256 125 256 105 240 Z" fill="#2f7bff"/>
+  <path d="M118 240 C128 252 172 252 182 240 L178 226 C162 236 138 236 122 226 Z" fill="#f5c542"/>
+  <!-- arms crossed -->
+  <path d="M112 196 C135 214 165 214 188 196 L182 182 C162 196 138 196 118 182 Z" fill="#1f5fd6"/>
+  <circle cx="112" cy="192" r="11" fill="#4d94ff"/>
+  <circle cx="188" cy="192" r="11" fill="#4d94ff"/>
+  <!-- neck and head -->
+  <rect x="138" y="132" width="24" height="26" rx="8" fill="#4d94ff"/>
+  <ellipse cx="150" cy="102" rx="46" ry="50" fill="#4d94ff"/>
+  <!-- ears -->
+  <path d="M104 100 L82 88 L100 118 Z" fill="#4d94ff"/>
+  <path d="M196 100 L218 88 L200 118 Z" fill="#4d94ff"/>
+  <!-- turban -->
+  <path d="M102 78 C108 40 192 40 198 78 C175 62 125 62 102 78 Z" fill="#7b3ff2"/>
+  <path d="M104 80 C128 66 172 66 196 80 L192 92 C168 80 132 80 108 92 Z" fill="#f5c542"/>
+  <circle cx="150" cy="52" r="11" fill="#55d8ff" stroke="#f5c542" stroke-width="4"/>
+  <!-- beard -->
+  <path d="M118 128 C126 152 140 162 150 176 C160 162 174 152 182 128 C168 140 132 140 118 128 Z" fill="#123a7a"/>
+  <!-- eyes -->
+  <g id="eyes">
+    <ellipse cx="132" cy="102" rx="8" ry="10" fill="#fff"/>
+    <ellipse cx="168" cy="102" rx="8" ry="10" fill="#fff"/>
+    <circle cx="132" cy="104" r="4" fill="#0b1223"/>
+    <circle cx="168" cy="104" r="4" fill="#0b1223"/>
+  </g>
+  <!-- brows -->
+  <path d="M120 88 C128 83 138 83 144 88" stroke="#123a7a" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M156 88 C162 83 172 83 180 88" stroke="#123a7a" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <!-- nose and mouth -->
+  <path d="M150 108 L144 122 C148 126 154 126 157 122" stroke="#2f7bff" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path id="mouth" d="M134 134 C142 142 158 142 166 134" stroke="#0b2a5e" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <!-- earring -->
+  <circle cx="103" cy="122" r="6" fill="none" stroke="#f5c542" stroke-width="4"/>
+</svg>
+
+<div class="progress hidden" id="progressWrap"><div id="progressBar"></div></div>
+
+<div class="bubble">
+  <div class="qnum" id="qnum">المارد الأزرق بيقول</div>
+  <div class="qtext" id="qtext">أهلاً بيك! فكر في شخصية أو حيوان أو أكلة أو حاجة... جاهز أبدأ الأسئلة؟</div>
+</div>
+
+<div id="startBox">
+  <button class="bigbtn" id="startBtn">جاهز، اسأل يا مارد 🧞</button>
+</div>
+
+<div class="answers hidden" id="answers">
+  <button class="ans yes" data-a="yes">أيوه ✅</button>
+  <button class="ans dunno" data-a="dunno">مش عارف 🤔</button>
+  <button class="ans no" data-a="no">لأ ❌</button>
+</div>
+
+<div class="hidden" id="guessBox">
+  <button class="bigbtn" id="rightBtn">صح! عرفتها 🎉</button>
+  <button class="ghostbtn" id="wrongBtn">غلط 😅</button>
+</div>
+
+<div class="hidden" id="againBox">
+  <button class="bigbtn" id="againBtn">العب تاني 🔄</button>
+</div>
+</div>
+
+<footer>المعلم عبدو © 2026 — المارد الأزرق بيقرأ أفكارك</footer>
+</main>
+
+<script>
+// قاعدة المرشحين: كل مرشح له صفات، والمارد يسأل ويحسب النقاط
+const CANDIDATES = [
+  // لاعبين كورة
+  {name:"محمد صلاح", emoji:"⚽", attrs:["human","male","egyptian","footballer","real","famous_world"]},
+  {name:"ليونيل ميسي", emoji:"🐐", attrs:["human","male","footballer","real","famous_world","short"]},
+  {name:"كريستيانو رونالدو", emoji:"⚽", attrs:["human","male","footballer","real","famous_world","tall"]},
+  {name:"محمد أبو تريكة", emoji:"⚽", attrs:["human","male","egyptian","footballer","real","retired"]},
+  {name:"شيكابالا", emoji:"⚽", attrs:["human","male","egyptian","footballer","real"]},
+  // كرتون وشخصيات خيالية
+  {name:"سبونج بوب", emoji:"🧽", attrs:["fictional","cartoon","male","yellow","lives_water","funny"]},
+  {name:"توم القط", emoji:"🐱", attrs:["fictional","cartoon","animal","male","cat","funny"]},
+  {name:"جيري الفأر", emoji:"🐭", attrs:["fictional","cartoon","animal","male","small","funny"]},
+  {name:"ميكي ماوس", emoji:"🐭", attrs:["fictional","cartoon","animal","male","small","famous_world"]},
+  {name:"بطوط", emoji:"🦆", attrs:["fictional","cartoon","animal","male","bird","funny"]},
+  {name:"كونان", emoji:"🕵️", attrs:["fictional","cartoon","human","male","small","smart"]},
+  {name:"ناروتو", emoji:"🍥", attrs:["fictional","cartoon","human","male","yellow","fights"]},
+  {name:"بيكاتشو", emoji:"⚡", attrs:["fictional","cartoon","animal","yellow","small","electric"]},
+  {name:"سيمبا", emoji:"🦁", attrs:["fictional","cartoon","animal","male","wild","lion"]},
+  {name:"سبايدر مان", emoji:"🕷️", attrs:["fictional","human","male","superhero","red","fights"]},
+  {name:"باتمان", emoji:"🦇", attrs:["fictional","human","male","superhero","black","smart","fights"]},
+  {name:"سوبرمان", emoji:"🦸", attrs:["fictional","human","male","superhero","flies","red","fights"]},
+  // حيوانات حقيقية
+  {name:"الأسد", emoji:"🦁", attrs:["animal","real","wild","big","lion","meat"]},
+  {name:"الفيل", emoji:"🐘", attrs:["animal","real","wild","big","grey"]},
+  {name:"البطريق", emoji:"🐧", attrs:["animal","real","wild","bird","swims","cold"]},
+  {name:"الكلب", emoji:"🐶", attrs:["animal","real","pet","meat"]},
+  {name:"القطة", emoji:"🐱", attrs:["animal","real","pet","cat","small","meat"]},
+  {name:"الحصان", emoji:"🐴", attrs:["animal","real","big","fast"]},
+  {name:"سمكة القرش", emoji:"🦈", attrs:["animal","real","wild","big","swims","meat","lives_water"]},
+  {name:"البومة", emoji:"🦉", attrs:["animal","real","wild","bird","flies","night"]},
+  {name:"الفراشة", emoji:"🦋", attrs:["animal","real","small","flies","colorful"]},
+  // أكلات
+  {name:"الكشري", emoji:"🍲", attrs:["food","egyptian","savory"]},
+  {name:"الملوخية", emoji:"🍵", attrs:["food","egyptian","green","savory"]},
+  {name:"البيتزا", emoji:"🍕", attrs:["food","savory","round"]},
+  {name:"البرجر", emoji:"🍔", attrs:["food","savory","round","meat"]},
+  {name:"المانجا", emoji:"🥭", attrs:["food","fruit","sweet","yellow"]},
+  {name:"البطيخ", emoji:"🍉", attrs:["food","fruit","sweet","big","red","green"]},
+  {name:"الشوكولاتة", emoji:"🍫", attrs:["food","sweet","brown"]},
+  {name:"الآيس كريم", emoji:"🍦", attrs:["food","sweet","cold"]},
+  // حاجات
+  {name:"الموبايل", emoji:"📱", attrs:["thing","electronic","small","daily","calls"]},
+  {name:"الكمبيوتر", emoji:"💻", attrs:["thing","electronic","daily"]},
+  {name:"العربية", emoji:"🚗", attrs:["thing","vehicle","big","daily"]},
+  {name:"الطيارة", emoji:"✈️", attrs:["thing","vehicle","big","flies"]},
+  {name:"الكورة", emoji:"⚽", attrs:["thing","round","play"]},
+  {name:"الكتاب", emoji:"📖", attrs:["thing","daily","smart"]},
+  {name:"العجلة", emoji:"🚲", attrs:["thing","vehicle","play","daily"]},
+  {name:"الساعة", emoji:"⌚", attrs:["thing","electronic","small","daily","wears"]}
+];
+
+const QUESTIONS = [
+  {key:"human", text:"اللي في دماغك إنسان؟"},
+  {key:"animal", text:"هو حيوان؟"},
+  {key:"food", text:"هو أكلة أو حاجة بتتاكل؟"},
+  {key:"thing", text:"هو حاجة أو جهاز بتستخدمه؟"},
+  {key:"fictional", text:"هو شخصية خيالية مش حقيقية؟"},
+  {key:"cartoon", text:"هو من الكرتون؟"},
+  {key:"male", text:"هو ولد أو راجل؟"},
+  {key:"egyptian", text:"هو مصري؟"},
+  {key:"footballer", text:"هو لاعب كورة؟"},
+  {key:"superhero", text:"هو بطل خارق؟"},
+  {key:"fights", text:"بيتخانق أو بيحارب الأشرار؟"},
+  {key:"funny", text:"هو شخصية مضحكة؟"},
+  {key:"smart", text:"هو ذكي وبيفكر كتير؟"},
+  {key:"famous_world", text:"هو مشهور في العالم كله؟"},
+  {key:"retired", text:"هو اعتزل وبطل يلعب؟"},
+  {key:"wild", text:"هو حيوان بري يعيش في الطبيعة؟"},
+  {key:"pet", text:"هو حيوان أليف يتربى في البيت؟"},
+  {key:"big", text:"هو كبير الحجم؟"},
+  {key:"small", text:"هو صغير الحجم؟"},
+  {key:"flies", text:"بيطير؟"},
+  {key:"swims", text:"بيعوم في المية؟"},
+  {key:"lives_water", text:"بيعيش في المية؟"},
+  {key:"bird", text:"هو طائر؟"},
+  {key:"cat", text:"هو من فصيلة القطط؟"},
+  {key:"lion", text:"هو أسد أو شبه الأسد؟"},
+  {key:"meat", text:"بياكل لحمة؟"},
+  {key:"fast", text:"هو سريع في الجري؟"},
+  {key:"night", text:"بيصحى بالليل؟"},
+  {key:"cold", text:"له علاقة بالتلج أو البرد؟"},
+  {key:"sweet", text:"طعمه حلو؟"},
+  {key:"savory", text:"هو أكلة حادقة مش حلوة؟"},
+  {key:"fruit", text:"هو فاكهة؟"},
+  {key:"yellow", text:"لونه أصفر أو فيه أصفر كتير؟"},
+  {key:"red", text:"لونه أحمر أو فيه أحمر كتير؟"},
+  {key:"green", text:"لونه أخضر؟"},
+  {key:"black", text:"لونه أسود أو غامق؟"},
+  {key:"round", text:"شكله دائري؟"},
+  {key:"electronic", text:"هو جهاز إلكتروني بيشتغل بالكهربا أو البطارية؟"},
+  {key:"vehicle", text:"هو وسيلة مواصلات بتركبها؟"},
+  {key:"daily", text:"بتستخدمه كل يوم تقريباً؟"},
+  {key:"play", text:"بتلعب بيه؟"},
+  {key:"electric", text:"له علاقة بالكهربا والصواعق؟"},
+  {key:"colorful", text:"ألوانه كتيرة وجميلة؟"},
+  {key:"tall", text:"هو طويل؟"},
+  {key:"short", text:"هو قصير شوية؟"},
+  {key:"wears", text:"بيتلبس في إيدك؟"},
+  {key:"calls", text:"بتتكلم وتتصل بيه على الناس؟"}
+];
+
+const MAX_QUESTIONS = 15;
+let scores, asked, currentQ, guessedIdx, eliminated;
+
+function resetGame(){
+  scores = CANDIDATES.map(()=>0);
+  asked = new Set();
+  currentQ = null;
+  guessedIdx = -1;
+  eliminated = new Set();
+}
+resetGame();
+
+function ranked(){
+  return CANDIDATES.map((c,i)=>({i,score:scores[i]}))
+    .filter(r=>!eliminated.has(r.i))
+    .sort((a,b)=>b.score-a.score);
+}
+
+// اختيار السؤال اللي يقسم المرشحين الأقوياء بالنص تقريباً
+function pickQuestion(){
+  const top = ranked().slice(0,14);
+  let best=null, bestGain=-1;
+  for(const q of QUESTIONS){
+    if(asked.has(q.key)) continue;
+    let yesW=0, noW=0;
+    for(const r of top){
+      const w = Math.exp(r.score/4);
+      if(CANDIDATES[r.i].attrs.includes(q.key)) yesW+=w; else noW+=w;
+    }
+    if(yesW===0 || noW===0) continue;
+    const gain = Math.min(yesW,noW)/(yesW+noW); // الأقرب للنص أفضل
+    if(gain>bestGain){bestGain=gain;best=q;}
+  }
+  return best;
+}
+
+function shouldGuess(){
+  const r = ranked();
+  if(asked.size>=MAX_QUESTIONS) return true;
+  if(asked.size>=6 && r.length>1 && r[0].score-r[1].score>=6) return true;
+  if(asked.size>=10 && r.length>1 && r[0].score-r[1].score>=4) return true;
+  return false;
+}
+
+function answerQuestion(a){
+  if(!currentQ) return;
+  asked.add(currentQ.key);
+  if(a!=="dunno"){
+    CANDIDATES.forEach((c,i)=>{
+      const has = c.attrs.includes(currentQ.key);
+      if((a==="yes")===has) scores[i]+=2; else scores[i]-=2;
+    });
+  }
+  currentQ=null;
+}
+
+// ---------- واجهة اللعبة ----------
+const $ = id=>document.getElementById(id);
+function setMouth(kind){
+  const m=$("mouth");
+  if(kind==="happy") m.setAttribute("d","M132 132 C140 146 160 146 168 132");
+  else if(kind==="sad") m.setAttribute("d","M134 142 C142 134 158 134 166 142");
+  else m.setAttribute("d","M134 134 C142 142 158 142 166 134");
+}
+function show(id){
+  ["startBox","answers","guessBox","againBox"].forEach(x=>$(x).classList.toggle("hidden",x!==id));
+}
+function updateProgress(){
+  $("progressWrap").classList.remove("hidden");
+  $("progressBar").style.width = Math.min(100, asked.size/MAX_QUESTIONS*100)+"%";
+}
+function nextStep(){
+  updateProgress();
+  if(shouldGuess()) return makeGuess();
+  currentQ = pickQuestion();
+  if(!currentQ) return makeGuess();
+  $("qnum").textContent = "السؤال رقم " + (asked.size+1);
+  $("qtext").textContent = currentQ.text;
+  setMouth("think");
+  show("answers");
+}
+function makeGuess(){
+  const r = ranked();
+  if(!r.length) return giveUp();
+  guessedIdx = r[0].i;
+  const c = CANDIDATES[guessedIdx];
+  $("qnum").textContent = "المارد الأزرق بيخمن...";
+  $("qtext").innerHTML = "أنا عارف! اللي في دماغك هو:<br><span class='guess-emoji'>"+c.emoji+"</span><br><span class='guess-name'>"+c.name+"</span>";
+  setMouth("happy");
+  show("guessBox");
+}
+function giveUp(){
+  $("qnum").textContent = "المارد الأزرق اعترف";
+  $("qtext").textContent = "غلطت المرة دي يا بطل! 😅 اللي في دماغك أقوى من سحري. العب تاني وحاول تفكر في حاجة تانية.";
+  setMouth("sad");
+  show("againBox");
+}
+$("startBtn").onclick = ()=>{ resetGame(); nextStep(); };
+document.querySelectorAll(".ans").forEach(b=>{
+  b.onclick = ()=>{ answerQuestion(b.dataset.a); nextStep(); };
+});
+$("rightBtn").onclick = ()=>{
+  $("qnum").textContent = "المارد الأزرق كسب";
+  $("qtext").textContent = "🎉 عرفتها! سحر المارد الأزرق ما بيغلطش. فكر في حاجة أصعب المرة الجاية!";
+  setMouth("happy");
+  show("againBox");
+};
+$("wrongBtn").onclick = ()=>{
+  eliminated.add(guessedIdx);
+  if(asked.size>=MAX_QUESTIONS+4 || !pickQuestion()) return giveUp();
+  $("qnum").textContent = "المارد الأزرق بيكمل";
+  $("qtext").textContent = "غلط؟ ماشي، اديني فرصة تانية وأسئلة أكتر...";
+  setMouth("think");
+  show("answers");
+  setTimeout(nextStep, 900);
+};
+$("againBtn").onclick = ()=>{ resetGame(); nextStep(); };
+</script>
+</body>
+</html>
