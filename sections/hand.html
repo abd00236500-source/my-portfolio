@@ -34,7 +34,7 @@ footer{text-align:center;color:#7186a5;margin:34px 0 10px;font-size:12px}
 <main class="wrap">
 <a class="back" href="experimental.html">← رجوع للواجهة التجريبية</a>
 <h1>🖐️ إيدي ترسم</h1>
-<p class="sub">شغّل الكاميرا وحرّك إيديك قدامها، والبرنامج هيرسم الشكل اللي تعملو.</p>
+<p class="sub">شغّل الكاميرا واعمل أي شكل بإيديك الاتنين، والبرنامج هيرسمه زي ما عملته. بعّد إيديك يكبر، قرّبهم يصغر.</p>
 
 <div class="stage" id="stage">
 <video id="video" playsinline muted></video>
@@ -46,17 +46,17 @@ footer{text-align:center;color:#7186a5;margin:34px 0 10px;font-size:12px}
 <div class="controls">
 <button id="camBtn">📷 تشغيل الكاميرا</button>
 <button id="penBtn" aria-pressed="false">✏️ القلم: مقفول</button>
+<button id="presetBtn" aria-pressed="false">🔷 أشكال جاهزة: مقفولة</button>
 <button id="fxBtn">✨ التأثيرات: نجوم</button>
 <button id="clearBtn">🧹 مسح الرسم</button>
 <button id="shotBtn" disabled>📸 التقاط صورة</button>
 </div>
 
 <section class="guide">
-<h2>الحركات</h2>
-<div>⬜ <b>مربع:</b> بإيديك الاتنين اعمل إطار: السبابتين فوق والإبهامين تحت ومتباعدين.</div>
-<div>🔺 <b>مثلث:</b> قرّب طرفي السبابتين فوق، وبعّد الإبهامين تحت.</div>
-<div>⭕ <b>دايرة:</b> بإيد واحدة قرّب طرف الإبهام من طرف السبابة وباقي صوابعك مفرودة.</div>
-<div>❤️ <b>قلب:</b> قرّب طرفي السبابتين وطرفي الإبهامين من بعض، والإبهامين تحت.</div>
+<h2>إزاي تلعب</h2>
+<div>🖐️🖐️ <b>الشكل بتاعك:</b> اعمل أي شكل في الدنيا بإيديك الاتنين، والبرنامج هيوصل أطراف صوابعك بخطوط متوهجة ويرسم الشكل زي ما عملته بالظبط.</div>
+<div>↔️ <b>الحجم:</b> بعّد إيديك عن بعض الشكل يكبر، وقرّبهم الشكل يصغر.</div>
+<div>🔷 <b>أشكال جاهزة (اختياري):</b> شغّل زرارها لو عايز البرنامج يتعرف على مربع ومثلث ودايرة وقلب ويرسمهم بشكل نضيف.</div>
 <div>✏️ <b>القلم:</b> شغّل زرار القلم، وبعدين قرّب الإبهام من السبابة وحرّك إيدك عشان ترسم في الهوا.</div>
 <div>✌️ <b>تغيير اللون:</b> اعمل علامة النصر (السبابة والوسطى مفرودين) وثبّتها ثانية، وكل مرة اللون يتغير.</div>
 <div>📸 <b>صورة:</b> دوس «التقاط صورة» وهتنزل على تلفونك بالرسم اللي على الشاشة.</div>
@@ -70,9 +70,10 @@ footer{text-align:center;color:#7186a5;margin:34px 0 10px;font-size:12px}
 'use strict';
 const video=document.getElementById('video'),canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');
 const statusEl=document.getElementById('status'),shapeEl=document.getElementById('shapeName');
-const camBtn=document.getElementById('camBtn'),penBtn=document.getElementById('penBtn'),fxBtn=document.getElementById('fxBtn'),shotBtn=document.getElementById('shotBtn');
+const camBtn=document.getElementById('camBtn'),penBtn=document.getElementById('penBtn'),fxBtn=document.getElementById('fxBtn'),shotBtn=document.getElementById('shotBtn'),presetBtn=document.getElementById('presetBtn');
 const COLORS=['#42dfff','#61edbd','#ffd93d','#ff6b9d','#b388ff','#ff8a3d'];
-let colorIdx=0,penOn=false,fxMode=0; // 0 stars 1 fire 2 off
+let colorIdx=0,penOn=false,presetOn=false,fxMode=0; // 0 stars 1 fire 2 off
+let smoothPts=null;
 let stream=null,hands=null,running=false,rafId=null,sending=false;
 let particles=[],strokes=[],currentStroke=null,lastShape='',shapeHold=0,shownShape=null,shownUntil=0;
 let victorySince=0,lastColorChange=0,lastHands=[];
@@ -152,6 +153,40 @@ function drawStrokes(){
   }
   ctx.restore();
 }
+// Free shape: connect both hands' fingertips exactly as the user forms them.
+// Size naturally grows/shrinks with the distance between the hands.
+function freeShapePoints(hs){
+  if(!hs||hs.length<2)return null;
+  const sorted=[...hs].sort((a,b)=>a[0].x-b[0].x);
+  const tips=[4,8,12,16,20];
+  const pts=[];
+  for(const t of tips)pts.push({x:sorted[0][t].x,y:sorted[0][t].y});
+  for(const t of[...tips].reverse())pts.push({x:sorted[1][t].x,y:sorted[1][t].y});
+  return pts;
+}
+function shapeSizePercent(pts){
+  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
+  const w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys);
+  return Math.round(Math.max(w,h)*100);
+}
+function drawFreeShape(hs){
+  const raw=freeShapePoints(hs);
+  if(!raw){smoothPts=null;return null}
+  if(!smoothPts||smoothPts.length!==raw.length)smoothPts=raw.map(p=>({...p}));
+  else smoothPts=smoothPts.map((p,i)=>({x:p.x+(raw[i].x-p.x)*0.45,y:p.y+(raw[i].y-p.y)*0.45}));
+  const pts=smoothPts;
+  ctx.save();
+  ctx.beginPath();
+  pts.forEach((p,i)=>i?ctx.lineTo(p.x*canvas.width,p.y*canvas.height):ctx.moveTo(p.x*canvas.width,p.y*canvas.height));
+  ctx.closePath();
+  ctx.fillStyle=COLORS[colorIdx]+'33';ctx.fill();
+  ctx.strokeStyle=COLORS[colorIdx];ctx.lineWidth=6;ctx.lineJoin='round';
+  ctx.shadowColor=COLORS[colorIdx];ctx.shadowBlur=22;ctx.stroke();
+  ctx.fillStyle='#fff';
+  for(const p of pts){ctx.beginPath();ctx.arc(p.x*canvas.width,p.y*canvas.height,6,0,Math.PI*2);ctx.fill()}
+  ctx.restore();
+  return shapeSizePercent(pts);
+}
 function onResults(res){
   const hs=(res.multiHandLandmarks||[]).map(h=>h.map(p=>({x:1-p.x,y:p.y})));
   lastHands=hs;
@@ -173,15 +208,21 @@ function onResults(res){
     if(!currentStroke)currentStroke={color:COLORS[colorIdx],points:[]};
     currentStroke.points.push(p);
   }else if(currentStroke){if(currentStroke.points.length>1)strokes.push(currentStroke);currentStroke=null}
-  // shape with hold confirmation
-  const s=detectShape(hs,penOn);
-  if(s&&s.shape===lastShape){shapeHold++;if(shapeHold>=4){shownShape=s;shownUntil=now+1400}}
-  else{lastShape=s?s.shape:'';shapeHold=s?1:0}
-  if(shownShape&&now<shownUntil){drawShape(shownShape);shapeEl.textContent=shownShape.name}
-  else{shownShape=null;shapeEl.textContent=''}
+  // main mode: free shape from both hands, size follows hand distance
+  const freeSize=drawFreeShape(hs);
+  if(freeSize!==null)shapeEl.textContent='🖐️🖐️ الشكل بتاعك · الحجم '+freeSize+'٪';
+  // optional preset shapes, only when the user turns them on
+  if(presetOn){
+    const s=detectShape(hs,penOn);
+    if(s&&s.shape===lastShape){shapeHold++;if(shapeHold>=4){shownShape=s;shownUntil=now+1400}}
+    else{lastShape=s?s.shape:'';shapeHold=s?1:0}
+    if(shownShape&&now<shownUntil){drawShape(shownShape);shapeEl.textContent=shownShape.name}
+    else shownShape=null;
+  }
+  if(freeSize===null&&!shownShape)shapeEl.textContent='';
   for(const h of hs)drawHand(h);
   spawnParticles(hs);drawParticles();
-  if(running)statusEl.textContent=hs.length?('شايف '+hs.length+(hs.length>1?' إيدين':' إيد')+' 🖐️'):'ورّيني إيدك قدام الكاميرا 🖐️';
+  if(running)statusEl.textContent=hs.length>=2?'بعّد إيديك يكبر الشكل، قرّبهم يصغر ↔️':(hs.length===1?'هات إيدك التانية عشان الشكل يكمل 🖐️🖐️':'ورّيني إيديك الاتنين قدام الكاميرا 🖐️🖐️');
 }
 async function loop(){
   if(!running)return;
@@ -217,6 +258,7 @@ function stopCam(){
 }
 camBtn.onclick=()=>running?stopCam():startCam();
 penBtn.onclick=()=>{penOn=!penOn;penBtn.textContent=penOn?'✏️ القلم: شغال':'✏️ القلم: مقفول';penBtn.classList.toggle('on',penOn);penBtn.setAttribute('aria-pressed',penOn)};
+presetBtn.onclick=()=>{presetOn=!presetOn;presetBtn.textContent=presetOn?'🔷 أشكال جاهزة: شغالة':'🔷 أشكال جاهزة: مقفولة';presetBtn.classList.toggle('on',presetOn);presetBtn.setAttribute('aria-pressed',presetOn);if(!presetOn)shownShape=null};
 fxBtn.onclick=()=>{fxMode=(fxMode+1)%3;fxBtn.textContent=['✨ التأثيرات: نجوم','🔥 التأثيرات: نار','🚫 التأثيرات: مقفولة'][fxMode]};
 document.getElementById('clearBtn').onclick=()=>{strokes=[];currentStroke=null;particles=[]};
 shotBtn.onclick=()=>{
