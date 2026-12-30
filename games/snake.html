@@ -171,12 +171,12 @@ ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(ex,ey,4.4,0,Math.PI*2);ctx.fill();
 ctx.fillStyle="#06101e";ctx.beginPath();ctx.arc(ex+dir.x*1.8,ey+dir.y*1.8,2.3,0,Math.PI*2);ctx.fill();
 ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(ex+dir.x*1.8-1,ey+dir.y*1.8-1,.9,0,Math.PI*2);ctx.fill();});
 particles=particles.filter(p=>p.life>0);
-particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.09;p.life-=.03;
-ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;
-ctx.beginPath();ctx.arc(p.x,p.y,p.r*p.life,0,Math.PI*2);ctx.fill();});
+particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.09;p.life=Math.max(0,p.life-.03);
+ctx.globalAlpha=p.life;ctx.fillStyle=p.color;
+ctx.beginPath();ctx.arc(p.x,p.y,Math.max(0,p.r*p.life),0,Math.PI*2);ctx.fill();});
 ctx.globalAlpha=1;
 floaters=floaters.filter(f=>f.life>0);
-floaters.forEach(f=>{f.y-=.8;f.life-=.022;ctx.globalAlpha=Math.max(0,f.life);
+floaters.forEach(f=>{f.y-=.8;f.life=Math.max(0,f.life-.022);ctx.globalAlpha=f.life;
 ctx.font="bold 17px Arial";ctx.textAlign="center";ctx.fillStyle=f.color;
 ctx.shadowColor=f.color;ctx.shadowBlur=10;ctx.fillText(f.text,f.x,f.y);ctx.shadowBlur=0;});
 ctx.globalAlpha=1;
@@ -184,11 +184,14 @@ if(flash>0){ctx.fillStyle="rgba(255,60,90,"+(flash*.28)+")";ctx.fillRect(-16,-16
 ctx.restore();
 }
 function loop(now){
+requestAnimationFrame(loop);
+try{
 if(running&&!paused){
 if(gold&&now>goldUntil){gold=null;statusEl.textContent="التفاحة الذهبية اختفت!";}
 while(now-lastStep>=stepMs&&running){lastStep+=stepMs;step(now);if(now-lastStep>stepMs*4)lastStep=now;}
 }
-draw(now);requestAnimationFrame(loop);}
+draw(now);
+}catch(e){/* مؤثر أو صوت غلط ما يوقفش اللعبة */}}
 function change(d){const dirs={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
 const n=dirs[d];if(n&&!(n.x===-dir.x&&n.y===-dir.y))nextDir=n;}
 document.querySelectorAll("[data-dir]").forEach(b=>b.addEventListener("pointerdown",e=>{e.preventDefault();change(b.dataset.dir);}));
