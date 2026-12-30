@@ -48,6 +48,7 @@ footer{text-align:center;color:#7186a5;margin:34px 0 10px;font-size:12px}
 <button id="penBtn" aria-pressed="false">✏️ القلم: مقفول</button>
 <button id="presetBtn" aria-pressed="false">🔷 أشكال جاهزة: مقفولة</button>
 <button id="fxBtn">✨ التأثيرات: نجوم</button>
+<button id="dotsBtn" aria-pressed="true">⚪ النقط على الإيدين: ظاهرة</button>
 <button id="clearBtn">🧹 مسح الرسم</button>
 <button id="shotBtn" disabled>📸 التقاط صورة</button>
 </div>
@@ -59,6 +60,7 @@ footer{text-align:center;color:#7186a5;margin:34px 0 10px;font-size:12px}
 <div>🔷 <b>أشكال جاهزة (اختياري):</b> شغّل زرارها لو عايز البرنامج يتعرف على مربع ومثلث ودايرة وقلب ويرسمهم بشكل نضيف.</div>
 <div>✏️ <b>القلم:</b> شغّل زرار القلم، وبعدين قرّب الإبهام من السبابة وحرّك إيدك عشان ترسم في الهوا.</div>
 <div>✌️ <b>تغيير اللون:</b> اعمل علامة النصر (السبابة والوسطى مفرودين) وثبّتها ثانية، وكل مرة اللون يتغير.</div>
+<div>⚪ <b>النقط:</b> زرار «النقط على الإيدين» بيخفي أو يظهر النقط اللي على إيديك.</div>
 <div>📸 <b>صورة:</b> دوس «التقاط صورة» وهتنزل على تلفونك بالرسم اللي على الشاشة.</div>
 </section>
 <p class="note">البرنامج محتاج نت أول مرة عشان يحمّل مكتبة تتبع الإيد، وموافقتك على الكاميرا. صورة الكاميرا بتتعالج على جهازك بس ومش بتتبعت لأي خادم. الإضاءة الكويسة بتخلي التتبع أدق.</p>
@@ -68,15 +70,17 @@ footer{text-align:center;color:#7186a5;margin:34px 0 10px;font-size:12px}
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js"></script>
 <script>
 'use strict';
-const video=document.getElementById('video'),canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');
+const video=document.getElementById('video'),canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d',{desynchronized:true});
 const statusEl=document.getElementById('status'),shapeEl=document.getElementById('shapeName');
-const camBtn=document.getElementById('camBtn'),penBtn=document.getElementById('penBtn'),fxBtn=document.getElementById('fxBtn'),shotBtn=document.getElementById('shotBtn'),presetBtn=document.getElementById('presetBtn');
+const camBtn=document.getElementById('camBtn'),penBtn=document.getElementById('penBtn'),fxBtn=document.getElementById('fxBtn'),shotBtn=document.getElementById('shotBtn'),presetBtn=document.getElementById('presetBtn'),dotsBtn=document.getElementById('dotsBtn');
 const COLORS=['#42dfff','#61edbd','#ffd93d','#ff6b9d','#b388ff','#ff8a3d'];
-let colorIdx=0,penOn=false,presetOn=false,fxMode=0; // 0 stars 1 fire 2 off
+let colorIdx=0,penOn=false,presetOn=false,fxMode=0,dotsOn=true; // 0 stars 1 fire 2 off
 let smoothPts=null;
 let stream=null,hands=null,running=false,rafId=null,sending=false;
 let particles=[],strokes=[],currentStroke=null,lastShape='',shapeHold=0,shownShape=null,shownUntil=0;
-let victorySince=0,lastColorChange=0,lastHands=[];
+let victorySince=0,lastColorChange=0,lastHands=[],lastStatus='',lastShapeText='';
+function setStatus(t){if(t!==lastStatus){lastStatus=t;statusEl.textContent=t}}
+function setShapeText(t){if(t!==lastShapeText){lastShapeText=t;shapeEl.textContent=t}}
 
 function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 function extended(h,tip,pip){return dist(h[tip],h[0])>dist(h[pip],h[0])*1.12}
@@ -101,12 +105,12 @@ function detectShape(hs,pen){
 function isVictory(h){return extended(h,8,6)&&extended(h,12,10)&&!extended(h,16,14)&&!extended(h,20,18)}
 function isPinch(h){return dist(h[4],h[8])<0.06}
 
-function resize(){const r=canvas.getBoundingClientRect();canvas.width=Math.max(320,Math.round(r.width));canvas.height=Math.max(240,Math.round(r.height))}
+function resize(){const r=canvas.getBoundingClientRect();const scale=Math.min(1,640/Math.max(1,r.width));canvas.width=Math.max(320,Math.round(r.width*scale));canvas.height=Math.max(240,Math.round(r.height*scale))}
 addEventListener('resize',resize);resize();
 
 function drawShape(s){
   const x=s.cx*canvas.width,y=s.cy*canvas.height,r=s.size*Math.min(canvas.width,canvas.height)*0.62;
-  ctx.save();ctx.strokeStyle=COLORS[colorIdx];ctx.lineWidth=7;ctx.shadowColor=COLORS[colorIdx];ctx.shadowBlur=22;ctx.lineJoin='round';
+  ctx.save();ctx.strokeStyle=COLORS[colorIdx];ctx.lineWidth=7;ctx.shadowColor=COLORS[colorIdx];ctx.shadowBlur=10;ctx.lineJoin='round';
   ctx.beginPath();
   if(s.shape==='square')ctx.rect(x-r,y-r,r*2,r*2);
   else if(s.shape==='triangle'){ctx.moveTo(x,y-r);ctx.lineTo(x+r,y+r);ctx.lineTo(x-r,y+r);ctx.closePath()}
@@ -120,18 +124,18 @@ function drawShape(s){
 }
 const CONNECTIONS=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 function drawHand(h){
-  ctx.save();ctx.strokeStyle='#42dfffcc';ctx.lineWidth=3;ctx.shadowColor='#42dfff';ctx.shadowBlur=8;
+  ctx.save();ctx.strokeStyle='#42dfffcc';ctx.lineWidth=3;ctx.shadowColor='#42dfff';ctx.shadowBlur=0;
   for(const[a,b]of CONNECTIONS){ctx.beginPath();ctx.moveTo(h[a].x*canvas.width,h[a].y*canvas.height);ctx.lineTo(h[b].x*canvas.width,h[b].y*canvas.height);ctx.stroke()}
-  ctx.fillStyle='#fff';
-  for(const p of h){ctx.beginPath();ctx.arc(p.x*canvas.width,p.y*canvas.height,4,0,Math.PI*2);ctx.fill()}
+  if(dotsOn){ctx.fillStyle='#fff';
+  for(const p of h){ctx.beginPath();ctx.arc(p.x*canvas.width,p.y*canvas.height,4,0,Math.PI*2);ctx.fill()}}
   ctx.restore();
 }
 function spawnParticles(hs){
   if(fxMode===2)return;
   for(const h of hs)for(const tip of[4,8,12,16,20]){
-    if(Math.random()<0.55)particles.push({x:h[tip].x*canvas.width,y:h[tip].y*canvas.height,vx:(Math.random()-0.5)*1.6,vy:fxMode===1?-1.8-Math.random()*1.6:(Math.random()-0.5)*1.6,life:1,fire:fxMode===1});
+    if(Math.random()<0.22)particles.push({x:h[tip].x*canvas.width,y:h[tip].y*canvas.height,vx:(Math.random()-0.5)*1.6,vy:fxMode===1?-1.8-Math.random()*1.6:(Math.random()-0.5)*1.6,life:1,fire:fxMode===1});
   }
-  if(particles.length>320)particles.splice(0,particles.length-320);
+  if(particles.length>110)particles.splice(0,particles.length-110);
 }
 function drawParticles(){
   particles=particles.filter(p=>p.life>0);
@@ -139,7 +143,7 @@ function drawParticles(){
     p.x+=p.vx;p.y+=p.vy;p.life-=0.03;
     ctx.save();ctx.globalAlpha=Math.max(0,p.life);
     if(p.fire){ctx.fillStyle=p.life>0.6?'#ffd93d':(p.life>0.3?'#ff8a3d':'#ff3d3d');ctx.beginPath();ctx.arc(p.x,p.y,5*p.life+1,0,Math.PI*2);ctx.fill()}
-    else{ctx.fillStyle='#ffe66d';ctx.shadowColor='#ffd93d';ctx.shadowBlur=10;const r=6*p.life+1;
+    else{ctx.fillStyle='#ffe66d';ctx.shadowColor='#ffd93d';ctx.shadowBlur=0;const r=6*p.life+1;
       ctx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2?r*0.45:r;const px=p.x+Math.cos(a)*rr,py=p.y+Math.sin(a)*rr;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.closePath();ctx.fill()}
     ctx.restore();
   }
@@ -148,7 +152,7 @@ function drawStrokes(){
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
   for(const st of strokes.concat(currentStroke?[currentStroke]:[])){
     if(st.points.length<2)continue;
-    ctx.strokeStyle=st.color;ctx.lineWidth=6;ctx.shadowColor=st.color;ctx.shadowBlur=14;
+    ctx.strokeStyle=st.color;ctx.lineWidth=6;ctx.shadowColor=st.color;ctx.shadowBlur=6;
     ctx.beginPath();st.points.forEach((p,i)=>i?ctx.lineTo(p.x*canvas.width,p.y*canvas.height):ctx.moveTo(p.x*canvas.width,p.y*canvas.height));ctx.stroke();
   }
   ctx.restore();
@@ -173,7 +177,7 @@ function drawFreeShape(hs){
   const raw=freeShapePoints(hs);
   if(!raw){smoothPts=null;return null}
   if(!smoothPts||smoothPts.length!==raw.length)smoothPts=raw.map(p=>({...p}));
-  else smoothPts=smoothPts.map((p,i)=>({x:p.x+(raw[i].x-p.x)*0.45,y:p.y+(raw[i].y-p.y)*0.45}));
+  else smoothPts=smoothPts.map((p,i)=>({x:p.x+(raw[i].x-p.x)*0.68,y:p.y+(raw[i].y-p.y)*0.68}));
   const pts=smoothPts;
   ctx.save();
   ctx.beginPath();
@@ -181,9 +185,9 @@ function drawFreeShape(hs){
   ctx.closePath();
   ctx.fillStyle=COLORS[colorIdx]+'33';ctx.fill();
   ctx.strokeStyle=COLORS[colorIdx];ctx.lineWidth=6;ctx.lineJoin='round';
-  ctx.shadowColor=COLORS[colorIdx];ctx.shadowBlur=22;ctx.stroke();
-  ctx.fillStyle='#fff';
-  for(const p of pts){ctx.beginPath();ctx.arc(p.x*canvas.width,p.y*canvas.height,6,0,Math.PI*2);ctx.fill()}
+  ctx.shadowColor=COLORS[colorIdx];ctx.shadowBlur=10;ctx.stroke();
+  if(dotsOn){ctx.fillStyle='#fff';
+  for(const p of pts){ctx.beginPath();ctx.arc(p.x*canvas.width,p.y*canvas.height,6,0,Math.PI*2);ctx.fill()}}
   ctx.restore();
   return shapeSizePercent(pts);
 }
@@ -206,34 +210,35 @@ function onResults(res){
   if(penOn&&hs.length&&isPinch(hs[0])){
     const p={x:(hs[0][4].x+hs[0][8].x)/2,y:(hs[0][4].y+hs[0][8].y)/2};
     if(!currentStroke)currentStroke={color:COLORS[colorIdx],points:[]};
-    currentStroke.points.push(p);
+    const last=currentStroke.points[currentStroke.points.length-1];if(!last||dist(last,p)>0.004)currentStroke.points.push(p);
   }else if(currentStroke){if(currentStroke.points.length>1)strokes.push(currentStroke);currentStroke=null}
   // main mode: free shape from both hands, size follows hand distance
   const freeSize=drawFreeShape(hs);
-  if(freeSize!==null)shapeEl.textContent='🖐️🖐️ الشكل بتاعك · الحجم '+freeSize+'٪';
+  if(freeSize!==null)setShapeText('🖐️🖐️ الشكل بتاعك · الحجم '+freeSize+'٪');
   // optional preset shapes, only when the user turns them on
   if(presetOn){
     const s=detectShape(hs,penOn);
     if(s&&s.shape===lastShape){shapeHold++;if(shapeHold>=4){shownShape=s;shownUntil=now+1400}}
     else{lastShape=s?s.shape:'';shapeHold=s?1:0}
-    if(shownShape&&now<shownUntil){drawShape(shownShape);shapeEl.textContent=shownShape.name}
+    if(shownShape&&now<shownUntil){drawShape(shownShape);setShapeText(shownShape.name)}
     else shownShape=null;
   }
-  if(freeSize===null&&!shownShape)shapeEl.textContent='';
+  if(freeSize===null&&!shownShape)setShapeText('');
   for(const h of hs)drawHand(h);
   spawnParticles(hs);drawParticles();
-  if(running)statusEl.textContent=hs.length>=2?'بعّد إيديك يكبر الشكل، قرّبهم يصغر ↔️':(hs.length===1?'هات إيدك التانية عشان الشكل يكمل 🖐️🖐️':'ورّيني إيديك الاتنين قدام الكاميرا 🖐️🖐️');
+  if(running)setStatus(hs.length>=2?'بعّد إيديك يكبر الشكل، قرّبهم يصغر ↔️':(hs.length===1?'هات إيدك التانية عشان الشكل يكمل 🖐️🖐️':'ورّيني إيديك الاتنين قدام الكاميرا 🖐️🖐️'));
 }
+let lastVideoTime=-1;
 async function loop(){
   if(!running)return;
-  if(video.readyState>=2&&!sending){sending=true;try{await hands.send({image:video})}catch(e){}sending=false}
+  if(video.readyState>=2&&!sending&&video.currentTime!==lastVideoTime){lastVideoTime=video.currentTime;sending=true;try{await hands.send({image:video})}catch(e){}sending=false}
   rafId=requestAnimationFrame(loop);
 }
 async function startCam(){
   if(typeof Hands==='undefined'){statusEl.textContent='مكتبة تتبع الإيد ما اتحملتش، اتأكد من النت وحدّث الصفحة';return}
   camBtn.disabled=true;statusEl.textContent='بفتح الكاميرا…';
   try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:480,max:640},height:{ideal:360,max:480},frameRate:{ideal:30,max:30}},audio:false});
   }catch(e){
     camBtn.disabled=false;
     statusEl.textContent='الكاميرا اترفضت أو مش متاحة. اسمح باستخدام الكاميرا من إعدادات المتصفح وجرّب تاني';
@@ -259,6 +264,7 @@ function stopCam(){
 camBtn.onclick=()=>running?stopCam():startCam();
 penBtn.onclick=()=>{penOn=!penOn;penBtn.textContent=penOn?'✏️ القلم: شغال':'✏️ القلم: مقفول';penBtn.classList.toggle('on',penOn);penBtn.setAttribute('aria-pressed',penOn)};
 presetBtn.onclick=()=>{presetOn=!presetOn;presetBtn.textContent=presetOn?'🔷 أشكال جاهزة: شغالة':'🔷 أشكال جاهزة: مقفولة';presetBtn.classList.toggle('on',presetOn);presetBtn.setAttribute('aria-pressed',presetOn);if(!presetOn)shownShape=null};
+dotsBtn.onclick=()=>{dotsOn=!dotsOn;dotsBtn.textContent=dotsOn?'⚪ النقط على الإيدين: ظاهرة':'🚫 النقط على الإيدين: مخفية';dotsBtn.classList.toggle('on',!dotsOn);dotsBtn.setAttribute('aria-pressed',dotsOn)};
 fxBtn.onclick=()=>{fxMode=(fxMode+1)%3;fxBtn.textContent=['✨ التأثيرات: نجوم','🔥 التأثيرات: نار','🚫 التأثيرات: مقفولة'][fxMode]};
 document.getElementById('clearBtn').onclick=()=>{strokes=[];currentStroke=null;particles=[]};
 shotBtn.onclick=()=>{
