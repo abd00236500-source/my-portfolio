@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المعلم عبدو | المسبح</title>
+<meta name="description" content="المسبح: عدّاد تسبيح من موقع المعلم عبدو">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:24px 16px;background:radial-gradient(ellipse at top,#17365c,#080d1b 65%);color:#fff;font-family:Arial,sans-serif;text-align:center}
+header{max-width:560px;margin:10px auto 20px}
+.tag{color:#43e6ff;letter-spacing:3px;font-size:12px}
+h1{font-size:34px;margin:12px 0 6px}
+h1 span{color:#43e6ff;text-shadow:0 0 18px #43e6ff88}
+header p{color:#aebed5;line-height:1.8;margin:0}
+.container{max-width:560px;margin:auto}
+.back{color:#47dfff;text-decoration:none;display:inline-block;margin-bottom:18px;border:1px solid #284568;padding:9px 16px;border-radius:10px}
+.card{background:linear-gradient(145deg,#172944cc,#10182acc);border:1px solid #284568;border-radius:24px;padding:24px 18px;box-shadow:0 12px 35px #0005}
+#dhikr{font-size:30px;font-weight:bold;color:#61edbd;min-height:44px;margin:4px 0 10px}
+#count{font-size:96px;font-weight:900;line-height:1;color:#fff;text-shadow:0 0 26px #43e6ff66;direction:ltr}
+#goalText{color:#aebed5;margin:8px 0 16px;font-size:15px}
+.bar{height:12px;background:#0a1428;border:1px solid #284568;border-radius:99px;overflow:hidden;margin-bottom:20px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#087eaa,#43e6ff,#61edbd);transition:width .2s}
+#tap{width:210px;height:210px;border-radius:50%;border:3px solid #43e6ff;background:radial-gradient(circle at 35% 30%,#1d4e79,#0b1c36 70%);color:#fff;font-size:26px;font-weight:900;cursor:pointer;box-shadow:0 0 34px #43e6ff44,0 14px 30px #0008;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#tap:active{transform:scale(.96)}
+#tap small{display:block;font-size:15px;color:#aebed5;margin-top:6px;font-weight:normal}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.chip{border:1px solid #284568;background:#10182a;color:#dbe9ff;border-radius:99px;padding:11px 16px;font-size:16px;font-weight:bold;cursor:pointer}
+.chip.on{background:#087eaa;border-color:#43e6ff;color:#fff}
+#reset{border:1px solid #7a2b3a;background:#2a1018;color:#ffb3c0;border-radius:99px;padding:11px 20px;font-size:16px;font-weight:bold;cursor:pointer}
+.label{color:#aebed5;font-size:14px;margin:22px 0 4px}
+input{width:100%;max-width:360px;margin-top:8px;padding:13px;border-radius:12px;border:1px solid #284568;background:#0a1428;color:#fff;font-size:18px;text-align:center;font-family:Arial,sans-serif}
+#done{font-size:20px;font-weight:900;color:#61edbd;min-height:30px;margin-top:14px}
+footer{text-align:center;color:#7186a5;margin:44px 0 15px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+ <div class="tag">المعلم عبدو · الواجهة التجريبية</div>
+ <h1>📿 <span>المسبح</span></h1>
+ <p>دوس على الدايرة الكبيرة وسبّح، والعدد بيتحفظ عندك على طول.</p>
+</header>
+<main class="container">
+ <a class="back" href="experimental.html">رجوع ←</a>
+ <section class="card">
+  <div id="dhikr">سبحان الله</div>
+  <div id="count">0</div>
+  <div id="goalText">الهدف: 33</div>
+  <div class="bar"><i id="fill"></i></div>
+  <button id="tap">سبّح<small>دوس هنا</small></button>
+  <div id="done"></div>
+  <div class="label">اختار الذكر</div>
+  <div class="row" id="dhikrs"></div>
+  <input id="custom" type="text" placeholder="أو اكتب ذكر خاص بيك هنا" maxlength="60">
+  <div class="label">الهدف</div>
+  <div class="row" id="goals">
+   <button class="chip" data-goal="33">33</button>
+   <button class="chip" data-goal="100">100</button>
+   <button class="chip" data-goal="0">مفتوح</button>
+  </div>
+  <div class="row"><button id="reset">تصفير العدد</button></div>
+ </section>
+</main>
+<footer>المعلم عبدو © 2026</footer>
+<script>
+const DHIKRS=['سبحان الله','الحمد لله','الله أكبر','لا إله إلا الله','أستغفر الله'];
+const $=id=>document.getElementById(id);
+let state={count:0,dhikr:'سبحان الله',goal:33};
+try{const s=JSON.parse(localStorage.getItem('masbah')||'null');if(s&&typeof s.count==='number')state=Object.assign(state,s);}catch(e){}
+function save(){try{localStorage.setItem('masbah',JSON.stringify(state));}catch(e){}}
+function render(){
+ $('dhikr').textContent=state.dhikr;
+ $('count').textContent=state.count;
+ $('goalText').textContent=state.goal?('الهدف: '+state.goal+' · باقي '+Math.max(0,state.goal-state.count)):'هدف مفتوح، كمّل على مهلك';
+ $('fill').style.width=state.goal?Math.min(100,state.count/state.goal*100)+'%':'0%';
+ document.querySelectorAll('#dhikrs .chip').forEach(c=>c.classList.toggle('on',c.dataset.dhikr===state.dhikr));
+ document.querySelectorAll('#goals .chip').forEach(c=>c.classList.toggle('on',Number(c.dataset.goal)===state.goal));
+}
+DHIKRS.forEach(d=>{
+ const b=document.createElement('button');b.className='chip';b.dataset.dhikr=d;b.textContent=d;
+ b.onclick=()=>{state.dhikr=d;$('custom').value='';$('done').textContent='';save();render();};
+ $('dhikrs').appendChild(b);
+});
+$('custom').addEventListener('input',e=>{
+ const v=e.target.value.trim();
+ if(v){state.dhikr=v;$('done').textContent='';save();render();}
+});
+document.querySelectorAll('#goals .chip').forEach(c=>{
+ c.onclick=()=>{state.goal=Number(c.dataset.goal);$('done').textContent='';save();render();};
+});
+$('tap').addEventListener('click',()=>{
+ state.count++;
+ if(state.goal&&state.count===state.goal){
+  $('done').textContent='تقبل الله 🤲 وصلت للهدف '+state.goal;
+  if(navigator.vibrate)navigator.vibrate([120,60,120]);
+ }else if(state.goal&&state.count>state.goal){
+  $('done').textContent='زدت عن الهدف، تقبل الله 🤲';
+  if(navigator.vibrate)navigator.vibrate(25);
+ }else{
+  $('done').textContent='';
+  if(navigator.vibrate)navigator.vibrate(15);
+ }
+ save();render();
+});
+$('reset').addEventListener('click',()=>{
+ state.count=0;$('done').textContent='';save();render();
+});
+if(!DHIKRS.includes(state.dhikr))$('custom').value=state.dhikr;
+render();
+</script>
+</body>
+</html>
