@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -7,33 +6,53 @@
 <meta name="theme-color" content="#070b16">
 <title>المعلم عبدو | Snake</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#172c50,#070b16 70%);color:white;font-family:Arial,sans-serif;text-align:center}
-main{max-width:500px;margin:auto;padding:20px 15px}
-h1{color:#55d8ff;font-size:34px}
-p{color:#aab8d2}
-.panel{background:#101b31;border:1px solid #344765;border-radius:20px;padding:15px;margin:15px 0}
-.stats{display:flex;justify-content:space-around;font-size:17px}
-canvas{display:block;width:min(100%,360px);height:auto;margin:15px auto;background:#081322;border:2px solid #55d8ff;border-radius:12px;touch-action:none}
-button{border:0;border-radius:12px;padding:13px 20px;background:#55d8ff;color:#06101e;font-weight:bold;font-size:16px;margin:5px;cursor:pointer}
-.controls{display:grid;grid-template-columns:repeat(3,65px);justify-content:center;gap:7px;margin-top:15px;direction:ltr}
-.controls button{padding:13px 0;margin:0;font-size:22px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#1b3460,#070b16 72%);color:#fff;font-family:Arial,sans-serif;text-align:center;overflow-x:hidden}
+main{max-width:520px;margin:auto;padding:18px 14px 26px}
+h1{color:#55d8ff;font-size:36px;margin:6px 0 2px;text-shadow:0 0 22px rgba(85,216,255,.65)}
+p{color:#aab8d2;margin:6px 0}
+.panel{background:rgba(16,27,49,.88);border:1px solid #344765;border-radius:20px;padding:12px;margin:13px 0;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.stats{display:flex;justify-content:space-around;font-size:16px;flex-wrap:wrap;gap:6px}
+.stats b{color:#55d8ff;font-size:20px}
+.wrap{position:relative;width:min(100%,400px);margin:12px auto}
+canvas{display:block;width:100%;height:auto;background:#081322;border:2px solid #55d8ff;border-radius:16px;touch-action:none;box-shadow:0 0 34px rgba(85,216,255,.35),inset 0 0 40px rgba(0,0,0,.5)}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(4,10,24,.72);border-radius:16px;backdrop-filter:blur(3px);padding:16px}
+.overlay h2{margin:0;color:#55d8ff;font-size:30px;text-shadow:0 0 18px rgba(85,216,255,.7)}
+.overlay p{margin:0}
+.hidden{display:none!important}
+button{border:0;border-radius:13px;padding:13px 20px;background:linear-gradient(180deg,#7ce7ff,#2fb9e8);color:#06101e;font-weight:bold;font-size:16px;margin:5px;cursor:pointer;box-shadow:0 5px 16px rgba(85,216,255,.35)}
+button:active{transform:scale(.96)}
+button.ghost{background:#16263f;color:#aee9ff;border:1px solid #344765;box-shadow:none}
+.controls{display:grid;grid-template-columns:repeat(3,68px);justify-content:center;gap:8px;margin-top:14px;direction:ltr}
+.controls button{padding:15px 0;margin:0;font-size:23px;border-radius:16px}
 .controls .empty{visibility:hidden}
-.back{display:inline-block;color:#55d8ff;text-decoration:none;margin-top:15px}
+.back{display:inline-block;color:#55d8ff;text-decoration:none;margin-top:16px;font-weight:bold}
+#status{min-height:22px;font-weight:bold;color:#d8f4ff}
+.gold{color:#ffd94d}
 </style>
 </head>
 <body>
 <main>
 <h1>🐍 ABDO SNAKE</h1>
-<p>اجمع الطعام وكبّر الثعبان وحاول تحقق أعلى نتيجة!</p>
+<p>اجمع التفاح وكبّر الثعبان، وخد التفاحة الذهبية قبل ما تختفي!</p>
 <div class="panel stats">
 <div>النقاط: <b id="score">0</b></div>
 <div>أفضل نتيجة: <b id="best">0</b></div>
+<div>المستوى: <b id="level">1</b></div>
+<div>الطول: <b id="len">3</b></div>
 </div>
-<canvas id="game" width="360" height="360"></canvas>
+<div class="wrap">
+<canvas id="game" width="400" height="400"></canvas>
+<div class="overlay" id="overlay">
+<h2 id="ovTitle">🐍 جاهز؟</h2>
+<p id="ovText">اسحب بإصبعك أو استخدم الأسهم والأزرار</p>
+<button id="ovBtn">ابدأ اللعب ▶</button>
+</div>
+</div>
 <div>
-<button id="start">ابدأ اللعب</button>
-<button id="pause">إيقاف مؤقت</button>
+<button id="start">لعبة جديدة</button>
+<button id="pause" class="ghost">إيقاف مؤقت ⏸</button>
+<button id="mute" class="ghost">الصوت: شغال 🔊</button>
 </div>
 <div class="controls">
 <span class="empty"></span><button data-dir="up">▲</button><span class="empty"></span>
@@ -43,92 +62,158 @@ button{border:0;border-radius:12px;padding:13px 20px;background:#55d8ff;color:#0
 <a class="back" href="../games.html">← الرجوع للألعاب</a>
 </main>
 <script>
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
-const scoreEl=document.getElementById("score");
-const bestEl=document.getElementById("best");
-const statusEl=document.getElementById("status");
-const size=18, cells=20;
-let snake,food,dir,nextDir,score,timer,running=false,paused=false;
-let best=Number(localStorage.getItem("abdoSnakeBest")||0);
-bestEl.textContent=best;
-
-function foodPosition(){
- let p;
- do{p={x:Math.floor(Math.random()*cells),y:Math.floor(Math.random()*cells)}}
- while(snake.some(s=>s.x===p.x&&s.y===p.y));
- return p;
+const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
+const scoreEl=document.getElementById("score"),bestEl=document.getElementById("best"),
+levelEl=document.getElementById("level"),lenEl=document.getElementById("len"),
+statusEl=document.getElementById("status"),overlay=document.getElementById("overlay"),
+ovTitle=document.getElementById("ovTitle"),ovText=document.getElementById("ovText"),ovBtn=document.getElementById("ovBtn");
+const cells=20,size=400/cells;
+let snake,prevSnake,food,gold=null,goldUntil=0,dir,nextDir,score,eaten,running=false,paused=false,muted=false;
+let lastStep=0,stepMs=150,particles=[],floaters=[],shake=0,flash=0;
+let best=Number(localStorage.getItem("abdoSnakeBest")||0);bestEl.textContent=best;
+let audioCtx=null;
+function beep(f,d,type="sine",v=.12){if(muted)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d);}catch(e){}}
+function freePos(){let p;do{p={x:Math.floor(Math.random()*cells),y:Math.floor(Math.random()*cells)}}
+while(snake.some(s=>s.x===p.x&&s.y===p.y)||(food&&food.x===p.x&&food.y===p.y)||(gold&&gold.x===p.x&&gold.y===p.y));return p;}
+function burst(x,y,color,n=18){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=1+Math.random()*3.2;
+particles.push({x:x*size+size/2,y:y*size+size/2,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1,life:1,color,r:2+Math.random()*3});}}
+function floater(x,y,text,color){floaters.push({x:x*size+size/2,y:y*size,text,color,life:1});}
+function level(){return 1+Math.floor(eaten/5);}
+function speed(){return Math.max(62,150-(level()-1)*11);}
+function reset(){snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];prevSnake=snake.map(s=>({...s}));
+dir={x:1,y:0};nextDir={x:1,y:0};score=0;eaten=0;food=null;food=freePos();gold=null;
+particles=[];floaters=[];shake=0;flash=0;stepMs=speed();updateStats();}
+function updateStats(){scoreEl.textContent=score;levelEl.textContent=level();lenEl.textContent=snake.length;}
+function showOverlay(t,x,b){ovTitle.textContent=t;ovText.innerHTML=x;ovBtn.textContent=b;overlay.classList.remove("hidden");}
+function hideOverlay(){overlay.classList.add("hidden");}
+function start(){reset();running=true;paused=false;hideOverlay();lastStep=performance.now();
+statusEl.textContent="يلا اجمع التفاح! 🍎";beep(660,.12,"triangle");}
+function endGame(){running=false;paused=false;shake=14;flash=1;beep(160,.45,"sawtooth",.14);beep(90,.6,"square",.08);
+if(navigator.vibrate)navigator.vibrate([120,60,180]);
+burst(snake[0].x,snake[0].y,"#ff5577",30);
+let msg="نتيجتك: <b>"+score+"</b> · المستوى "+level();
+if(score>best){best=score;localStorage.setItem("abdoSnakeBest",best);bestEl.textContent=best;msg+=" 🏆<br>رقم قياسي جديد!";}
+statusEl.textContent="انتهت اللعبة! نتيجتك: "+score;
+showOverlay("💥 انتهت اللعبة!",msg,"العب تاني 🔁");}
+function step(now){
+prevSnake=snake.map(s=>({...s}));dir=nextDir;
+const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+if(head.x<0||head.y<0||head.x>=cells||head.y>=cells){endGame();return;}
+const eatFood=head.x===food.x&&head.y===food.y;
+const eatGold=gold&&head.x===gold.x&&head.y===gold.y;
+const body=(eatFood||eatGold)?snake:snake.slice(0,-1);
+if(body.some(s=>s.x===head.x&&s.y===head.y)){endGame();return;}
+snake.unshift(head);
+if(eatFood||eatGold){
+const pts=eatGold?50:10;score+=pts;eaten++;
+burst(head.x,head.y,eatGold?"#ffd94d":"#ff6b81",eatGold?34:20);
+floater(head.x,head.y,"+"+pts,eatGold?"#ffd94d":"#aee9ff");
+if(eatGold){gold=null;beep(880,.15,"triangle");setTimeout(()=>beep(1320,.2,"triangle"),90);statusEl.innerHTML="<span class='gold'>تفاحة ذهبية! +50 ✨</span>";}
+else{beep(520+Math.min(eaten*18,420),.1,"triangle");food=freePos();
+if(eaten%5===0&&!gold){gold=freePos();goldUntil=now+6000;statusEl.innerHTML="<span class='gold'>ظهرت تفاحة ذهبية! خدها بسرعة ⭐</span>";beep(990,.16,"sine");}
+else statusEl.textContent="برافو! كمّل 🍎";}
+const oldLevel=levelEl.textContent;stepMs=speed();updateStats();
+if(String(level())!==oldLevel){statusEl.textContent="مستوى "+level()+"! السرعة زادت ⚡";beep(740,.18,"square",.07);}
+}else snake.pop();
+updateStats();
 }
-function draw(){
- ctx.fillStyle="#081322";ctx.fillRect(0,0,360,360);
- ctx.strokeStyle="#14263d";
- for(let i=0;i<=360;i+=size){
- ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,360);ctx.stroke();
- ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(360,i);ctx.stroke();
- }
- ctx.fillStyle="#ffca55";
- ctx.beginPath();ctx.arc(food.x*size+9,food.y*size+9,7,0,Math.PI*2);ctx.fill();
- snake.forEach((s,i)=>{
- ctx.fillStyle=i===0?"#55d8ff":"#2196b5";
- ctx.fillRect(s.x*size+1,s.y*size+1,size-2,size-2);
- });
+function lerpPos(i,t){
+const cur=snake[i],prev=prevSnake[Math.min(i,prevSnake.length-1)]||cur;
+if(Math.abs(cur.x-prev.x)>1||Math.abs(cur.y-prev.y)>1)return cur;
+return{x:prev.x+(cur.x-prev.x)*t,y:prev.y+(cur.y-prev.y)*t};}
+function drawApple(p,golden,now){
+const cx=p.x*size+size/2,cy=p.y*size+size/2+Math.sin(now/220+p.x)*1.6,r=size*.42;
+ctx.save();ctx.shadowColor=golden?"#ffd94d":"#ff4455";ctx.shadowBlur=golden?26:16;
+const g=ctx.createRadialGradient(cx-r*.4,cy-r*.5,r*.2,cx,cy,r);
+if(golden){g.addColorStop(0,"#fff3b0");g.addColorStop(.55,"#ffd94d");g.addColorStop(1,"#e09a00");}
+else{g.addColorStop(0,"#ffb3ba");g.addColorStop(.55,"#ff4455");g.addColorStop(1,"#b3122e");}
+ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();ctx.restore();
+ctx.strokeStyle="#8a5a2b";ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(cx,cy-r*.8);ctx.quadraticCurveTo(cx+2,cy-r*1.25,cx+5,cy-r*1.3);ctx.stroke();
+ctx.fillStyle="#3ddc84";ctx.beginPath();ctx.ellipse(cx+6,cy-r*1.05,5,2.8,-.5,0,Math.PI*2);ctx.fill();
+ctx.fillStyle="rgba(255,255,255,.75)";ctx.beginPath();ctx.ellipse(cx-r*.38,cy-r*.42,r*.22,r*.13,-.6,0,Math.PI*2);ctx.fill();
+if(golden){const left=Math.max(0,(goldUntil-now)/6000);
+ctx.strokeStyle="#ffd94d";ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,r+5,-Math.PI/2,-Math.PI/2+left*Math.PI*2);ctx.stroke();}}
+function draw(now){
+ctx.save();
+if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.86;if(shake<.4)shake=0;}
+const bg=ctx.createRadialGradient(200,160,40,200,200,300);
+bg.addColorStop(0,"#0d2140");bg.addColorStop(1,"#050d1d");
+ctx.fillStyle=bg;ctx.fillRect(-16,-16,432,432);
+ctx.strokeStyle="rgba(85,216,255,.07)";ctx.lineWidth=1;
+for(let i=0;i<=cells;i++){ctx.beginPath();ctx.moveTo(i*size,0);ctx.lineTo(i*size,400);ctx.stroke();
+ctx.beginPath();ctx.moveTo(0,i*size);ctx.lineTo(400,i*size);ctx.stroke();}
+for(let x=0;x<cells;x++)for(let y=0;y<cells;y++)if((x+y)%2===0){ctx.fillStyle="rgba(255,255,255,.016)";ctx.fillRect(x*size,y*size,size,size);}
+if(food)drawApple(food,false,now);
+if(gold)drawApple(gold,true,now);
+const t=running&&!paused?Math.min(1,(now-lastStep)/stepMs):1;
+// body glow pass
+ctx.lineCap="round";ctx.lineJoin="round";
+for(let pass=0;pass<2;pass++){
+for(let i=snake.length-1;i>=1;i--){
+const a=lerpPos(i,t),b=lerpPos(i-1,t),f=i/snake.length;
+ctx.strokeStyle=pass===0?"rgba(85,216,255,.20)":("hsl("+(190-f*55)+",95%,"+(62-f*20)+"%)");
+ctx.lineWidth=(pass===0?size*1.05:size*.78)*(1-f*.35);
+ctx.beginPath();ctx.moveTo(a.x*size+size/2,a.y*size+size/2);ctx.lineTo(b.x*size+size/2,b.y*size+size/2);ctx.stroke();}}
+const h=lerpPos(0,t),hx=h.x*size+size/2,hy=h.y*size+size/2;
+ctx.save();ctx.shadowColor="#55d8ff";ctx.shadowBlur=22;
+const hg=ctx.createRadialGradient(hx-4,hy-5,2,hx,hy,size*.62);
+hg.addColorStop(0,"#c8f6ff");hg.addColorStop(.5,"#55d8ff");hg.addColorStop(1,"#1288b8");
+ctx.fillStyle=hg;ctx.beginPath();ctx.arc(hx,hy,size*.58,0,Math.PI*2);ctx.fill();ctx.restore();
+// tongue
+if(Math.floor(now/420)%3===0){ctx.strokeStyle="#ff5577";ctx.lineWidth=2;
+const tx=hx+dir.x*size*.62,ty=hy+dir.y*size*.62;
+ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(tx+dir.x*7-dir.y*3,ty+dir.y*7+dir.x*3);
+ctx.moveTo(tx,ty);ctx.lineTo(tx+dir.x*7+dir.y*3,ty+dir.y*7-dir.x*3);ctx.stroke();}
+// eyes
+const px=-dir.y,py=dir.x;
+[-1,1].forEach(s=>{const ex=hx+dir.x*4+px*s*5.4,ey=hy+dir.y*4+py*s*5.4;
+ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(ex,ey,4.4,0,Math.PI*2);ctx.fill();
+ctx.fillStyle="#06101e";ctx.beginPath();ctx.arc(ex+dir.x*1.8,ey+dir.y*1.8,2.3,0,Math.PI*2);ctx.fill();
+ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(ex+dir.x*1.8-1,ey+dir.y*1.8-1,.9,0,Math.PI*2);ctx.fill();});
+particles=particles.filter(p=>p.life>0);
+particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.09;p.life-=.03;
+ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;
+ctx.beginPath();ctx.arc(p.x,p.y,p.r*p.life,0,Math.PI*2);ctx.fill();});
+ctx.globalAlpha=1;
+floaters=floaters.filter(f=>f.life>0);
+floaters.forEach(f=>{f.y-=.8;f.life-=.022;ctx.globalAlpha=Math.max(0,f.life);
+ctx.font="bold 17px Arial";ctx.textAlign="center";ctx.fillStyle=f.color;
+ctx.shadowColor=f.color;ctx.shadowBlur=10;ctx.fillText(f.text,f.x,f.y);ctx.shadowBlur=0;});
+ctx.globalAlpha=1;
+if(flash>0){ctx.fillStyle="rgba(255,60,90,"+(flash*.28)+")";ctx.fillRect(-16,-16,432,432);flash-=.05;}
+ctx.restore();
 }
-function endGame(){
- clearInterval(timer);running=false;paused=false;
- statusEl.textContent="انتهت اللعبة! نتيجتك: "+score;
- if(score>best){best=score;localStorage.setItem("abdoSnakeBest",best);bestEl.textContent=best;}
+function loop(now){
+if(running&&!paused){
+if(gold&&now>goldUntil){gold=null;statusEl.textContent="التفاحة الذهبية اختفت!";}
+while(now-lastStep>=stepMs&&running){lastStep+=stepMs;step(now);if(now-lastStep>stepMs*4)lastStep=now;}
 }
-function step(){
- if(!running||paused)return;
- dir=nextDir;
- const head={
- x:(snake[0].x+dir.x+cells)%cells,
- y:(snake[0].y+dir.y+cells)%cells
- };
- const eating=head.x===food.x&&head.y===food.y;
- const body=eating?snake:snake.slice(0,-1);
- if(body.some(s=>s.x===head.x&&s.y===head.y)){endGame();return;}
- snake.unshift(head);
- if(eating){
- score+=10;scoreEl.textContent=score;
- food=foodPosition();
- clearInterval(timer);
- timer=setInterval(step,Math.max(65,140-Math.floor(score/10)*5));
- } else snake.pop();
- draw();
-}
-function start(){
- clearInterval(timer);
- snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];
- dir={x:1,y:0};nextDir={x:1,y:0};
- score=0;scoreEl.textContent=0;
- food=foodPosition();running=true;paused=false;
- statusEl.textContent="يلا اجمع الطعام!";
- draw();timer=setInterval(step,140);
-}
-function change(d){
- const dirs={
- up:{x:0,y:-1},down:{x:0,y:1},
- left:{x:-1,y:0},right:{x:1,y:0}
- };
- const n=dirs[d];
- if(n&&!(n.x===-dir.x&&n.y===-dir.y))nextDir=n;
-}
-document.querySelectorAll("[data-dir]").forEach(b=>{
- b.addEventListener("click",()=>change(b.dataset.dir));
-});
+draw(now);requestAnimationFrame(loop);}
+function change(d){const dirs={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
+const n=dirs[d];if(n&&!(n.x===-dir.x&&n.y===-dir.y))nextDir=n;}
+document.querySelectorAll("[data-dir]").forEach(b=>b.addEventListener("pointerdown",e=>{e.preventDefault();change(b.dataset.dir);}));
 document.addEventListener("keydown",e=>{
- const keys={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"};
- if(keys[e.key]){e.preventDefault();change(keys[e.key]);}
-});
+const keys={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",
+w:"up",s:"down",a:"left",d:"right",W:"up",S:"down",A:"left",D:"right"};
+if(keys[e.key]){e.preventDefault();change(keys[e.key]);}
+if(e.key===" "){e.preventDefault();running?togglePause():start();}});
+let tsX=0,tsY=0;
+canvas.addEventListener("touchstart",e=>{tsX=e.touches[0].clientX;tsY=e.touches[0].clientY;},{passive:true});
+canvas.addEventListener("touchmove",e=>{e.preventDefault();
+const dx=e.touches[0].clientX-tsX,dy=e.touches[0].clientY-tsY;
+if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
+change(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));
+tsX=e.touches[0].clientX;tsY=e.touches[0].clientY;},{passive:false});
+function togglePause(){if(!running)return;paused=!paused;
+document.getElementById("pause").textContent=paused?"استكمال ▶":"إيقاف مؤقت ⏸";
+statusEl.textContent=paused?"اللعبة متوقفة مؤقتًا ⏸":"اللعب مستمر! 🐍";
+if(!paused)lastStep=performance.now();}
 document.getElementById("start").onclick=start;
-document.getElementById("pause").onclick=()=>{
- if(!running)return;
- paused=!paused;
- statusEl.textContent=paused?"اللعبة متوقفة مؤقتًا":"اللعب مستمر!";
-};
-draw();
+ovBtn.onclick=start;
+document.getElementById("pause").onclick=togglePause;
+document.getElementById("mute").onclick=e=>{muted=!muted;
+e.target.textContent=muted?"الصوت: مقفول 🔇":"الصوت: شغال 🔊";};
+reset();requestAnimationFrame(loop);
 </script>
 </body>
 </html>
-
