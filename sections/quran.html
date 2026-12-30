@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المعلم عبدو | القرآن الكريم</title>
+<meta name="description" content="القرآن الكريم: قراءة وتلاوة وتفسير ميسر من موقع المعلم عبدو">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:24px 16px;background:radial-gradient(ellipse at top,#17365c,#080d1b 65%);color:#fff;font-family:Arial,sans-serif}
+header{max-width:760px;margin:10px auto 20px;text-align:center}
+.tag{color:#43e6ff;letter-spacing:3px;font-size:12px}
+h1{font-size:34px;margin:12px 0 6px}
+h1 span{color:#43e6ff;text-shadow:0 0 18px #43e6ff88}
+header p{color:#aebed5;line-height:1.8;margin:0}
+.container{max-width:760px;margin:auto}
+.back{color:#47dfff;text-decoration:none;display:inline-block;margin-bottom:18px;border:1px solid #284568;padding:9px 16px;border-radius:10px;background:#10182a;cursor:pointer;font-size:15px;font-family:Arial,sans-serif}
+input{width:100%;padding:14px;border-radius:12px;border:1px solid #284568;background:#0a1428;color:#fff;font-size:18px;text-align:center;font-family:Arial,sans-serif;margin-bottom:16px}
+#continue{display:none;width:100%;padding:16px;margin-bottom:16px;border:1px solid #43e6ff;border-radius:14px;background:linear-gradient(145deg,#0b3a52,#10182a);color:#fff;font-size:18px;font-weight:900;cursor:pointer;font-family:Arial,sans-serif}
+#continue small{display:block;color:#aebed5;font-size:14px;margin-top:5px;font-weight:normal}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.surah{background:linear-gradient(145deg,#172944cc,#10182acc);border:1px solid #284568;border-radius:16px;padding:16px;cursor:pointer;text-align:center;color:#fff;font-family:Arial,sans-serif}
+.surah:hover{border-color:#42dfff}
+.surah b{display:block;font-size:20px;margin:6px 0}
+.surah small{color:#aebed5}
+.num{display:inline-block;background:#087eaa;border-radius:99px;padding:3px 12px;font-size:13px;font-weight:bold}
+#status{text-align:center;color:#aebed5;line-height:1.9;padding:20px}
+.ayah{background:linear-gradient(145deg,#172944cc,#10182acc);border:1px solid #284568;border-radius:18px;padding:20px;margin-bottom:14px}
+.ayah.marked{border-color:#61edbd;box-shadow:0 0 18px #61edbd33}
+.ayah .text{font-size:30px;line-height:2.1;font-weight:bold}
+.ayah .no{color:#43e6ff;font-size:15px;font-weight:900}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.chip{border:1px solid #284568;background:#10182a;color:#dbe9ff;border-radius:99px;padding:10px 18px;font-size:15px;font-weight:bold;cursor:pointer;font-family:Arial,sans-serif}
+.chip.on{background:#087eaa;border-color:#43e6ff;color:#fff}
+.tafsir{display:none;margin-top:14px;background:#0a1428;border:1px solid #284568;border-radius:12px;padding:16px;color:#dbe9ff;line-height:2;font-size:17px}
+.tafsir b{color:#61edbd}
+#surahTitle{text-align:center;font-size:30px;margin:8px 0 4px}
+#surahMeta{text-align:center;color:#aebed5;margin-bottom:18px}
+footer{text-align:center;color:#7186a5;margin:44px 0 15px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+ <div class="tag">المعلم عبدو · الواجهة التجريبية</div>
+ <h1>📖 <span>القرآن الكريم</span></h1>
+ <p>اقرأ المصحف كامل، واسمع التلاوة، وافتح التفسير الميسر تحت كل آية.<br>النص والتلاوة والتفسير بييجوا من مصدرهم على النت، فمحتاج نت وانت بتقرأ.</p>
+</header>
+<main class="container">
+ <a class="back" href="experimental.html">رجوع ←</a>
+ <section id="listView">
+  <button id="continue"></button>
+  <input id="search" type="text" placeholder="ابحث عن سورة بالاسم أو الرقم">
+  <div id="status">بنحمّل قائمة السور…</div>
+  <div class="grid" id="surahs"></div>
+ </section>
+ <section id="readView" style="display:none">
+  <button class="back" id="toList">← كل السور</button>
+  <h2 id="surahTitle"></h2>
+  <div id="surahMeta"></div>
+  <div class="row" style="justify-content:center;margin-bottom:18px">
+   <button class="chip" id="playAll">▶ اسمع السورة كلها</button>
+   <button class="chip" id="stopAll" style="display:none">⏹ وقّف التلاوة</button>
+  </div>
+  <div id="status2"></div>
+  <div id="ayahs"></div>
+ </section>
+</main>
+<footer>المعلم عبدو © 2026 · النص والتفسير والتلاوة من AlQuran Cloud</footer>
+<script>
+const $=id=>document.getElementById(id);
+const API='https://api.alquran.cloud/v1';
+let surahs=[],current=null,audio=new Audio(),playingAll=false,playIdx=0;
+function bookmark(){try{return JSON.parse(localStorage.getItem('quranBookmark')||'null')}catch(e){return null}}
+function saveBookmark(surah,ayah,name){try{localStorage.setItem('quranBookmark',JSON.stringify({surah,ayah,name}))}catch(e){}renderContinue();}
+function renderContinue(){
+ const b=bookmark();
+ if(b){$('continue').style.display='block';$('continue').innerHTML='▶ أكمل من حيث وقفت<small>'+b.name+' · الآية '+b.ayah+'</small>';}
+}
+$('continue').onclick=()=>{const b=bookmark();if(b)openSurah(b.surah,b.ayah);};
+function norm(s){return s.replace(/[\u064B-\u065F\u0670]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();}
+function renderList(filter){
+ const q=norm(filter||'');
+ const box=$('surahs');box.innerHTML='';
+ surahs.filter(s=>!q||norm(s.name).includes(q)||String(s.number)===q).forEach(s=>{
+  const b=document.createElement('button');b.className='surah';
+  b.innerHTML='<span class="num">'+s.number+'</span><b>'+s.name+'</b><small>'+s.numberOfAyahs+' آية · '+(s.revelationType==='Meccan'?'مكية':'مدنية')+'</small>';
+  b.onclick=()=>openSurah(s.number,1);
+  box.appendChild(b);
+ });
+ if(!box.children.length)$('status').textContent='مفيش سورة بالاسم ده، جرّب اسم تاني.';
+ else $('status').textContent='';
+}
+$('search').addEventListener('input',e=>renderList(e.target.value));
+fetch(API+'/surah').then(r=>r.json()).then(j=>{
+ surahs=j.data;renderList('');renderContinue();
+}).catch(()=>{$('status').textContent='معرفناش نحمّل السور، اتأكد إن النت شغال وحدّث الصفحة.';});
+function stopAudio(){playingAll=false;audio.pause();$('stopAll').style.display='none';$('playAll').style.display='';}
+$('stopAll').onclick=stopAudio;
+$('toList').onclick=()=>{stopAudio();$('readView').style.display='none';$('listView').style.display='';window.scrollTo(0,0);};
+function playAyah(i){
+ if(!current||i>=current.audio.length){stopAudio();return;}
+ playIdx=i;
+ document.querySelectorAll('.ayah').forEach((el,k)=>el.classList.toggle('marked',k===i));
+ const el=document.querySelectorAll('.ayah')[i];
+ if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
+ saveBookmark(current.number,i+1,current.name);
+ audio.src=current.audio[i].audio;
+ audio.play().catch(()=>{});
+}
+audio.onended=()=>{if(playingAll)playAyah(playIdx+1);};
+$('playAll').onclick=()=>{playingAll=true;$('playAll').style.display='none';$('stopAll').style.display='';playAyah(0);};
+function openSurah(n,goAyah){
+ stopAudio();
+ $('listView').style.display='none';$('readView').style.display='';
+ $('ayahs').innerHTML='';$('surahTitle').textContent='';$('surahMeta').textContent='';
+ $('status2').innerHTML='<div id="status">بنحمّل السورة…</div>';
+ window.scrollTo(0,0);
+ fetch(API+'/surah/'+n+'/editions/quran-uthmani,ar.muyassar,ar.alafasy')
+ .then(r=>r.json()).then(j=>{
+  const text=j.data[0],tafsir=j.data[1],sound=j.data[2];
+  current={number:n,name:text.name,audio:sound.ayahs};
+  $('status2').innerHTML='';
+  $('surahTitle').textContent=text.name;
+  $('surahMeta').textContent=text.numberOfAyahs+' آية · '+(text.revelationType==='Meccan'?'مكية':'مدنية')+' · تلاوة مشاري العفاسي · التفسير الميسر';
+  text.ayahs.forEach((a,i)=>{
+   const d=document.createElement('article');d.className='ayah';
+   d.innerHTML='<div class="no">الآية '+a.numberInSurah+'</div><div class="text">'+a.text+'</div>'+
+    '<div class="row"><button class="chip play">🔊 اسمع الآية</button>'+
+    '<button class="chip taf">📚 التفسير والشرح</button>'+
+    '<button class="chip mark">🔖 علّم هنا</button></div>'+
+    '<div class="tafsir"><b>التفسير الميسر:</b><br>'+tafsir.ayahs[i].text+'</div>';
+   d.querySelector('.play').onclick=()=>{playingAll=false;$('stopAll').style.display='none';$('playAll').style.display='';playAyah(i);};
+   d.querySelector('.taf').onclick=e=>{
+    const t=d.querySelector('.tafsir');
+    const open=t.style.display==='block';
+    t.style.display=open?'none':'block';
+    e.target.classList.toggle('on',!open);
+   };
+   d.querySelector('.mark').onclick=e=>{
+    saveBookmark(n,a.numberInSurah,text.name);
+    document.querySelectorAll('.ayah').forEach(el=>el.classList.remove('marked'));
+    d.classList.add('marked');
+    e.target.textContent='✅ اتعلّم هنا';
+   };
+   $('ayahs').appendChild(d);
+  });
+  saveBookmark(n,goAyah||1,text.name);
+  if(goAyah&&goAyah>1){
+   const el=document.querySelectorAll('.ayah')[goAyah-1];
+   if(el){el.classList.add('marked');setTimeout(()=>el.scrollIntoView({block:'center'}),300);}
+  }
+ }).catch(()=>{$('status2').innerHTML='<div id="status">معرفناش نحمّل السورة، اتأكد إن النت شغال وارجع جرّب تاني.</div>';});
+}
+</script>
+</body>
+</html>
