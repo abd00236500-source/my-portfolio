@@ -43,11 +43,16 @@ footer{text-align:center;color:#7186a5;margin:44px 0 12px;font-size:12px}
 <div class="axis"><b id="y">--</b><span>المحور Y</span></div>
 <div class="axis"><b id="z">--</b><span>المحور Z</span></div>
 </div>
+<div style="position:relative;width:190px;height:190px;margin:6px auto;border:2px solid #284568;border-radius:50%;background:radial-gradient(circle,#13294a,#0a1226)">
+<div id="arrow" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:96px;color:#43e6ff;transition:transform .15s linear;text-shadow:0 0 18px #43e6ff">⬆</div>
+<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><span style="width:16px;height:16px;border-radius:50%;background:#ffd166"></span></div>
+</div>
+<div class="unit" id="dir">السهم هيشير لاتجاه المغناطيس</div>
 <canvas id="chart" width="600" height="150"></canvas>
 <br>
 <button id="btn">▶ بدء القياس</button>
 <div class="msg" id="msg"></div>
-<p class="note">المجال الطبيعي للأرض حوالين 25 لـ65 µT. لو الرقم عدى كده بكتير يبقى في مغناطيس أو حديد قريب من تلفونك.</p>
+<p class="note">المجال الطبيعي للأرض حوالين 25 لـ65 µT. لو الرقم عدى كده بكتير يبقى في مغناطيس أو حديد قريب من تلفونك.<br>السهم بيشير لاتجاه المجال المغناطيسي زي البوصلة، ودقته بتعتمد على مستشعر تلفونك ومعايرته، فهو تقريبي. لو السهم بيخرف، حرّك تلفونك على شكل رقم 8 في الهوا عشان تعاير البوصلة.</p>
 <footer>المعلم عبدو © 2026</footer>
 </div>
 <script>
@@ -68,8 +73,12 @@ function draw(){
  hist.forEach((v,i)=>{const px=i/(119)*c.width,py=c.height-Math.min(v,300)/300*c.height;i?g.lineTo(px,py):g.moveTo(px,py)});
  g.stroke();
 }
+function headingDeg(x,y){let d=Math.atan2(y,x)*180/Math.PI;return (d+360)%360}
 function show(x,y,z){
  const t=totalStrength(x,y,z);
+ const deg=headingDeg(x,y);
+ $('arrow').style.transform='rotate('+deg+'deg)';
+ $('dir').textContent='اتجاه المغناطيس حوالين '+Math.round(deg)+'° — لف تلفونك والسهم هيتبعه';
  $('total').textContent=t.toFixed(1);
  $('x').textContent=x.toFixed(1);$('y').textContent=y.toFixed(1);$('z').textContent=z.toFixed(1);
  const lv=levelFor(t);$('level').textContent=lv.text;$('level').className='level '+lv.cls;
