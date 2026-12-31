@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#070b16">
+<meta name="description" content="لعبة خمن الرقم من 1 لـ100 في موقع المعلم عبدو: ضد الكمبيوتر أو مع صاحبك على نفس التلفون">
+<title>خمن الرقم 🎯 | المعلم عبدو</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#172c50,#070b16 70%);color:#fff;font-family:Arial,sans-serif;padding:18px}
+.wrap{max-width:520px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{color:#55d8ff;font-size:22px;font-weight:900;letter-spacing:2px;text-shadow:0 0 20px #55d8ff70}
+.back{color:#dbeaff;text-decoration:none;border:1px solid #344765;padding:9px 12px;border-radius:12px}
+h1{text-align:center;font-size:38px;margin:35px 0 8px}
+h1 span{color:#55d8ff;text-shadow:0 0 28px #55d8ff55}
+.sub{text-align:center;color:#aab8d2;line-height:1.8;margin-bottom:25px}
+.panel{background:linear-gradient(145deg,#172b49,#0b1223);border:1px solid #263e62;border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 12px 35px #0003}
+.modes{display:grid;gap:12px}
+button{font-family:inherit;cursor:pointer;border:0;border-radius:13px;padding:14px;font-size:16px;font-weight:bold}
+.mode{background:#14243b;color:#fff;border:1px solid #345477;text-align:right;display:flex;align-items:center;gap:14px;width:100%}
+.mode .ico{font-size:28px}
+.mode small{display:block;color:#aab8d2;font-weight:normal;margin-top:5px}
+.mode:hover{border-color:#55d8ff}
+.mode:active,.act:active,.key:active{transform:scale(.97)}
+.score{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:14px 0}
+.score div{background:#0b1426;border:1px solid #263e62;border-radius:13px;padding:10px 4px;color:#aab8d2;font-size:13px}
+.score b{display:block;color:#55d8ff;font-size:24px;margin-top:5px;direction:ltr}
+#hint{text-align:center;font-size:22px;font-weight:bold;min-height:36px;margin:12px 0;line-height:1.6;color:#dbeaff}
+#display{text-align:center;font-size:52px;font-weight:900;color:#55d8ff;direction:ltr;min-height:64px;text-shadow:0 0 24px #55d8ff55}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0;direction:ltr}
+.key{background:#14243b;border:1px solid #345477;color:#fff;border-radius:16px;padding:18px 6px;font-size:26px}
+.key:hover{border-color:#55d8ff}
+.key:disabled{opacity:.4}
+.act{width:100%;background:#55d8ff;color:#06101e;margin:6px 0;font-size:18px}
+.act:disabled{opacity:.45}
+#toMenu,#swapBtn{background:#263b55;color:#fff}
+#history{color:#aab8d2;font-size:14px;line-height:2;text-align:center;direction:rtl}
+#history b{color:#dbeaff;direction:ltr;display:inline-block}
+.note{font-size:12px;color:#8295b5;text-align:center;line-height:1.8}
+.hidden{display:none!important}
+footer{text-align:center;color:#7889a7;font-size:12px;margin:25px 0}
+</style>
+<link rel="stylesheet" href="../polish.css">
+</head>
+<body>
+<main class="wrap">
+<header>
+<div class="logo">المعلم عبدو</div>
+<a class="back" href="../games.html">رجوع ←</a>
+</header>
+<h1>🎯 <span>خمن الرقم</span></h1>
+<p class="sub">فكرت في رقم من 1 لـ100… خمنه، وكل مرة هقولك الرقم أكبر ولا أصغر، لحد ما تكسب!</p>
+
+<section class="panel" id="menu">
+<div class="modes">
+<button class="mode" id="modeCpu"><span class="ico">🤖</span><span>ضد الكمبيوتر<small>الكمبيوتر يختار الرقم وانت تخمن</small></span></button>
+<button class="mode" id="modeTwo"><span class="ico">👥</span><span>مع صاحبك على نفس التلفون<small>واحد يختار الرقم مخفي والتاني يخمن</small></span></button>
+</div>
+<p class="note">أفضل نتيجة ليك ضد الكمبيوتر بتتحفظ في المتصفح 🏆</p>
+</section>
+
+<section class="panel hidden" id="game">
+<div class="score">
+<div>المحاولات<b id="tries">0</b></div>
+<div>أفضل نتيجة<b id="best">—</b></div>
+<div>النطاق<b id="range">1 - 100</b></div>
+</div>
+<div id="hint">خمن رقم من 1 لـ100</div>
+<div id="display">؟</div>
+<div class="pad" id="pad"></div>
+<button class="act" id="guessBtn">خمن 🎯</button>
+<button class="act hidden" id="newBtn">دور جديد 🔄</button>
+<button class="act hidden" id="swapBtn">تبديل الأدوار 🔁</button>
+<button class="act" id="toMenu">رجوع للأوضاع</button>
+<div id="history"></div>
+</section>
+
+<footer>المعلم عبدو © 2026 — العب، اتحدى نفسك، وحسّن نتيجتك</footer>
+</main>
+<script>
+(function(){
+"use strict";
+var BEST_KEY="boda-guess-best";
+var secret=null, tries=0, lo=1, hi=100, over=false, mode=null, entry="", setting=false;
+var $=function(id){return document.getElementById(id)};
+function best(){try{var v=localStorage.getItem(BEST_KEY);return v?parseInt(v,10):null}catch(e){return null}}
+function setBest(v){try{localStorage.setItem(BEST_KEY,String(v))}catch(e){}}
+function render(){
+ $("tries").textContent=tries;
+ var b=best(); $("best").textContent=b===null?"—":b;
+ $("range").textContent=lo+" - "+hi;
+ $("display").textContent=setting?(entry?"●".repeat(entry.length):"؟"):(entry||"؟");
+}
+function hint(t){$("hint").textContent=t}
+function start(m,keepRoles){
+ mode=m; tries=0; lo=1; hi=100; over=false; entry="";
+ $("history").innerHTML="";
+ $("menu").classList.add("hidden"); $("game").classList.remove("hidden");
+ $("newBtn").classList.add("hidden"); $("swapBtn").classList.add("hidden");
+ $("guessBtn").classList.remove("hidden");
+ if(m==="cpu"){
+  secret=1+Math.floor(Math.random()*100); setting=false;
+  $("guessBtn").textContent="خمن 🎯";
+  hint("الكمبيوتر اختار الرقم… خمن من 1 لـ100");
+ }else{
+  secret=null; setting=true;
+  $("guessBtn").textContent="ثبّت الرقم 🔒";
+  hint(keepRoles?"اللاعب الأول: اختار رقمك السري من 1 لـ100":"اللاعب الأول: اختار رقمك السري من 1 لـ100، وبعدين ادّي التلفون لصاحبك");
+ }
+ render();
+}
+function judge(g){
+ if(g===secret)return "win";
+ return g<secret?"bigger":"smaller";
+}
+function submit(){
+ if(over)return;
+ var n=parseInt(entry,10);
+ if(!entry||isNaN(n)||n<1||n>100){hint("اكتب رقم من 1 لـ100 الأول");return}
+ entry="";
+ if(setting){
+  secret=n; setting=false;
+  $("guessBtn").textContent="خمن 🎯";
+  hint("اتثبت الرقم 🔒 ادّي التلفون لصاحبك يخمن من 1 لـ100");
+  render(); return;
+ }
+ tries++;
+ var r=judge(n);
+ var line=document.createElement("div");
+ if(r==="win"){
+  over=true;
+  hint("🎉 كسبت! الرقم كان "+secret+" في "+tries+" محاولة");
+  line.innerHTML="المحاولة "+tries+": <b>"+n+"</b> ✅ صح!";
+  if(mode==="cpu"){var b=best();if(b===null||tries<b)setBest(tries)}
+  $("guessBtn").classList.add("hidden");
+  $("newBtn").classList.remove("hidden");
+  if(mode==="two")$("swapBtn").classList.remove("hidden");
+  try{if(navigator.vibrate)navigator.vibrate(120)}catch(e){}
+ }else if(r==="bigger"){
+  if(n+1>lo)lo=n+1;
+  hint("⬆️ الرقم أكبر من "+n);
+  line.innerHTML="المحاولة "+tries+": <b>"+n+"</b> — الرقم أكبر ⬆️";
+ }else{
+  if(n-1<hi)hi=n-1;
+  hint("⬇️ الرقم أصغر من "+n);
+  line.innerHTML="المحاولة "+tries+": <b>"+n+"</b> — الرقم أصغر ⬇️";
+ }
+ $("history").prepend(line);
+ render();
+}
+var pad=$("pad");
+[1,2,3,4,5,6,7,8,9,"⌫",0,"✔"].forEach(function(k){
+ var b=document.createElement("button"); b.className="key"; b.textContent=k;
+ b.onclick=function(){
+  if(k==="⌫"){entry=entry.slice(0,-1)}
+  else if(k==="✔"){submit();return}
+  else if(entry.length<3){entry+=String(k)}
+  render();
+ };
+ pad.appendChild(b);
+});
+$("guessBtn").onclick=submit;
+$("modeCpu").onclick=function(){start("cpu")};
+$("modeTwo").onclick=function(){start("two")};
+$("newBtn").onclick=function(){start(mode,true)};
+$("swapBtn").onclick=function(){start("two",true)};
+$("toMenu").onclick=function(){$("game").classList.add("hidden");$("menu").classList.remove("hidden")};
+document.addEventListener("keydown",function(e){
+ if($("game").classList.contains("hidden"))return;
+ if(/^[0-9]$/.test(e.key)&&entry.length<3){entry+=e.key;render()}
+ else if(e.key==="Backspace"){entry=entry.slice(0,-1);render()}
+ else if(e.key==="Enter"){submit()}
+});
+window.__guessTest={judge:function(s,g){var old=secret;secret=s;var r=judge(g);secret=old;return r}};
+render();
+})();
+</script>
+</body>
+</html>
